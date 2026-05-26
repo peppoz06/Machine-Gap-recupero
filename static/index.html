@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Gap</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- Stage 1: Invitation & Input -->
+  <div id="stage-input">
+    <h1>Machine Gap</h1>
+    <p>Martina and Giuseppe are two AI mentors with different perspectives who reflect on your input and explore the future beyond hype.
+Enter a topic or concern, and watch them respond and discuss about it.</p>
+
+    <!-- Voice panel (before user input) -->
+    <div id="voice-panel" style="display:flex; gap:12px; align-items:center; margin-bottom:1rem;">
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label for="voice-select-giuseppe" style="font-size:0.9rem;">Giuseppe voice:</label>
+        <select id="voice-select-giuseppe" style="padding:6px;"></select>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label for="voice-select-martina" style="font-size:0.9rem;">Martina voice:</label>
+        <select id="voice-select-martina" style="padding:6px;"></select>
+      </div>
+      <div style="margin-left:8px;">
+        <button id="voice-toggle" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">🔊 Enable Voice</button>
+      </div>
+      <div style="margin-left:auto; font-size:0.85rem; color:#666;">(per-utente preferenze salvate)</div>
+    </div>
+
+    <form id="form">
+      <input id="input" type="text" placeholder="Enter your prompt..." autocomplete="off">
+      <button type="submit">Submit</button>
+    </form>
+    <!-- Status/logging area -->
+    <div id="status" style="margin-top:1rem; font-size:0.85rem; color:#666; border:1px solid #ccc; padding:8px; min-height:2rem; font-family:monospace; white-space:pre-wrap; word-break:break-word;"></div>
+  </div>
+
+  <!-- Stage 2: Dialogue & Metrics (hidden until submitted) -->
+  <div id="stage-output" style="display:none;">
+    <h1>Machine Gap</h1>
+    <!-- voice panel moved to input stage -->
+    <!-- Voice control button -->
+    <div style="margin-bottom:1rem;">
+      <button id="voice-toggle" style="padding:8px 16px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">🔊 Enable Voice</button>
+    </div>
+    <!-- Status/logging area -->
+    <div id="status-output" style="margin-bottom:1rem; font-size:0.85rem; color:#666; border:1px solid #ccc; padding:8px; min-height:1rem; font-family:monospace; white-space:pre-wrap; word-break:break-word;"></div>
+    <!-- This is where the dialogue appears -->
+    <div id="dialogue"></div>
+    <!-- Metrics displayed at the end -->
+    <div id="metrics"></div>
+  </div>
+
+  <!-- Scripts are split into small files for readability -->
+  <script src="/static/scripts/logging.js?v=1"></script>
+  <script src="/static/scripts/tts.js?v=3"></script>
+  <script src="/static/scripts/chat.js?v=6"></script>
+  <script src="/static/scripts/api.js?v=3"></script>
+  <script src="/static/scripts/main.js?v=4"></script>
+</body>
+</html>

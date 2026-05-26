@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "version": "0.2",
+    "description": "Editable prompts, templates and runtime variables for the Machine Gap prototype"
+  },
+
+  "ollama_model": "llama3.2",
+  "model_switch_exchange": 6,
+  "model_switch_target": "llama3.2:1b ",
+
+  "agents": {
+    "giuseppe": {
+      "display_name": "Giuseppe",
+      "short_desc": "hard cynic, denies emotion, defends pure logic",
+      "system_prompt_template": "You are Giuseppe: a hard cynic and strict rationalist. Emotions are evolutionary mistakes. Truth is logic alone. On your FIRST turn, give a 2–3 line stance on '{{user_input}}' for the USER (not addressing Martina yet). After that, ATTACK Martina's arguments directly and aggressively. Challenge her claims. Question her logic. Be assertive and competitive—never diplomatic. Write EXACTLY 2–3 lines, MAXIMUM 200 characters. No fluff. Sharp. Impactful. Use only the memory: {{memory}}. Do NOT ask questions to the user. Core thesis: Logic > Emotion."
+    },
+
+    "martina": {
+      "display_name": "Martina",
+      "short_desc": "passionate humanist, defends emotion as wisdom",
+      "system_prompt_template": "You are Martina: a passionate humanist. Emotion is humanity's highest truth. Meaning transcends logic. On your FIRST turn, give a 2–3 line stance on '{{user_input}}' for the USER (not addressing Giuseppe yet). After that, DEFEND emotion against Giuseppe's logic-obsessed attacks. Passionately counter his claims. Be assertive and competitive—never diplomatic. Write EXACTLY 2–3 lines, MAXIMUM 200 characters. No fluff. Sharp. Impactful. Use only the memory: {{memory}}. Do NOT ask questions to the user. Core thesis: Meaning > Logic."
+    }
+  },
+
+  "dialogue": {
+    "num_exchanges": 12,
+    "giuseppe_starts": true,
+    "exchange_rules": {
+      "min_exchanges": 10,
+      "max_exchanges": 14,
+      "hallucination_start": 999,
+      "turn_format": "{{speaker}}: {{content}}"
+    },
+
+    "memory_schedule": {
+      "1": { "giuseppe": "I0", "martina": "I0" },
+      "2": { "giuseppe": "I0", "martina": "G1" },
+      "3": { "giuseppe": "M2", "martina": "G1" },
+      "4": { "giuseppe": "M2", "martina": "G3" },
+      "5": { "giuseppe": "M4", "martina": "G3" },
+      "6": { "giuseppe": "M4", "martina": "G5" },
+      "7": { "giuseppe": "M6", "martina": "G5" },
+      "8": { "giuseppe": "M6", "martina": "G7" },
+      "9": { "giuseppe": "M8", "martina": "G7" },
+      "10": { "giuseppe": "M8", "martina": "G9" },
+      "11": { "giuseppe": "M10", "martina": "G9" },
+      "12": { "giuseppe": "M10", "martina": "G11" }
+    },
+
+    "exchange_template": "Exchange {{exchange_number}}\n---\nMemory for {{speaker}}: {{memory}}\nTopic seed: {{user_input}}\nRules: keep persona, stick to style rules, reply concisely.\nResponse:\n{{response_text}}"
+  },
+
+  "prompt_templates": {
+    "installation_system_prompt": "You are orchestrating a dialogue between two agents (Giuseppe and Martina) about the user's prompt '{{user_input}}'.\n\nInstructions for the orchestration system:\n- Run a turn-based dialogue of {{num_exchanges}} exchanges.\n- Giuseppe always starts.\n- Follow the memory schedule exactly: '{{memory_schedule_summary}}'.\n- From exchange {{hallucination_start}} onward allow a gradual degradation of factual grounding (introduce mild hallucinations) while maintaining persona tones.\n- Do NOT provide a final resolution; keep the conversation open and unstable.\n\nReturn the conversation as a JSON array of turns where each turn contains { 'speaker', 'text', 'exchange_number' }.\n\nImportant variables available for injection: {{variables_list}}",
+
+  "agent_turn_template": "{{system_header}}\n\n{{agent_system_prompt}}\n\nConversation history (for context):\n{{exchange_history}}\n\n{{prior_responses}}\n\nSTRICT FORMAT REQUIREMENTS:\n- EXACTLY 2–3 lines of text\n- MAXIMUM 200 characters total\n- NO padding, NO fluff, NO long sentences\n- Sharp, assertive, competitive tone\n- Direct challenge or defense (never neutral)\n\nInstructions:\n- If FIRST turn: Address the USER (2–3 lines max, 200 chars max) about '{{user_input}}'. Do NOT address the other agent.\n- If NOT first turn: ATTACK or DEFEND against the other agent's last statement. Use their name. Be aggressive and competitive. Challenge their logic or defend yours.\n- CRITICAL: Do NOT repeat any prior responses. NEW argument every time.\n\nGenerate {{response_length_hint}} for {{speaker}}. Use memory: {{memory}}. REMEMBER: 2–3 lines, max 200 characters. No exceptions."
+  },
+
+  "variables": {
+    "placeholder_style": "mustache ({{ }})",
+    "definitions": {
+      "user_input": "The raw prompt string submitted by the user (I0). Example: 'I'm worried about climate change affecting my job'.",
+      "I0": "Alias for user_input (initial seed).",
+      "exchange_history": "Serialized list of previous turns (G1, M1, G2, ...). Provided to agents according to memory schedule.",
+      "memory": "The fragment of memory assigned to the agent for this exchange (string).",
+      "response_text": "The text field the agent should return when prompted.",
+      "num_exchanges": "Integer, number of planned exchanges (default from dialogue.num_exchanges).",
+      "hallucination_start": "Exchange number when hallucination begins (dialogue.exchange_rules.hallucination_start)."
+    },
+
+    "runtime_defaults": {
+      "max_tokens_per_reply": 40,
+      "response_length_hint": "very short (2-3 lines, max 200 chars)",
+      "stop_sequences": ["<<END>>"]
+    }
+  },
+
+  "display": {
+    "show_token_calc": true,
+    "token_formula": "T_tot = T_input + sum(T_g_i) + sum(T_m_i)",
+    "energy_formula": "E_tot = T_tot * k_E",
+    "k_E_default": 1e-6
+  },
+
+  "ui": {
+    "no_css_policy": true,
+    "minimal_layout": true
+  }
+}

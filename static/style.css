@@ -1,0 +1,83 @@
+/* ------------------------------------------------
+   MINIMAL STYLE ONLY — No decorative elements
+   Function only: layout, text, basic form
+   ------------------------------------------------ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: monospace;
+  color: #000;
+  background: #fff;
+  max-width: 640px;
+  margin: 40px auto;
+  padding: 16px;
+  line-height: 1.5;
+}
+
+h1 {
+  margin-bottom: 1rem;
+}
+
+p {
+  margin-bottom: 1rem;
+  white-space: pre-wrap;
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #000;
+  font-family: monospace;
+}
+
+button {
+  padding: 8px 16px;
+  border: 1px solid #000;
+  background: #fff;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f0f0f0;
+}
+
+#dialogue {
+  border: 1px solid #000;
+  padding: 12px;
+  min-height: 200px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+#metrics {
+  border: 1px solid #000;
+  padding: 12px;
+}
+
+.msg {
+  margin-bottom: 8px;
+  padding: 8px;
+}
+
+.msg-user {
+  text-align: left;
+  font-weight: bold;
+}
+
+.msg-assistant {
+  text-align: left;
+  white-space: pre-wrap;
+}

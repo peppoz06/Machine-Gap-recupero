@@ -1,0 +1,9 @@
+INFO:     127.0.0.1:55543 - "POST /stream_chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55847 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55848 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55847 - "GET /static/scripts/tts.js?v=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55847 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55847 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55847 - "GET /static/scripts/tts.js?v=3 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:55861 - "POST /stream_chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55875 - "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 Not Found
