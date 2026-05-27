@@ -8,11 +8,13 @@ It does two things:
 
 import json
 import sys
+import tempfile
+import uuid
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi import HTTPException
 from pydantic import BaseModel
 import httpx
@@ -195,6 +197,39 @@ def toggle_giuseppe_start(default_setting: bool) -> bool:
 # This defines the shape of the data we expect from the frontend
 class ChatRequest(BaseModel):
     prompt: str
+
+
+class TTSRequest(BaseModel):
+    text: str
+    voice: str = "en-US-BrianNeural"
+    pitch: float = 1.0
+    rate: float = 1.0
+    reverb: float = 0.0
+    distortion: float = 0.0
+
+
+def pitch_to_edge_tts(pitch: float) -> str:
+    try:
+        numeric = float(pitch)
+    except Exception:
+        numeric = 1.0
+
+    numeric = max(0.5, min(1.5, numeric))
+    delta_hz = int(round((numeric - 1.0) * 100))
+    sign = "+" if delta_hz >= 0 else ""
+    return f"{sign}{delta_hz}Hz"
+
+
+def rate_to_edge_tts(rate: float) -> str:
+    try:
+        numeric = float(rate)
+    except Exception:
+        numeric = 1.0
+
+    numeric = max(0.5, min(2.0, numeric))
+    delta_pct = int(round((numeric - 1.0) * 100))
+    sign = "+" if delta_pct >= 0 else ""
+    return f"{sign}{delta_pct}%"
 
 
 # -------------------------------------------------
@@ -803,6 +838,37 @@ async def stream_chat(request: ChatRequest):
             print(f"[/stream_chat] Dialogue complete. Chars: {total_chars}, Tokens: {T_tot}, Energy: {E_tot}", file=sys.stderr)
 
     return StreamingResponse(event_stream(), media_type="text/plain")
+
+
+@app.post("/tts")
+async def tts(request: TTSRequest):
+    text = request.text.strip()
+    voice = (request.voice or "").strip() or "en-US-JennyNeural"
+    pitch = pitch_to_edge_tts(request.pitch)
+    rate = rate_to_edge_tts(request.rate)
+
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is empty")
+
+    try:
+        import edge_tts
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"edge-tts is not available: {e}")
+
+    temp_path = Path(tempfile.gettempdir()) / f"machine-gap-tts-{uuid.uuid4().hex}.mp3"
+
+    try:
+        communicate = edge_tts.Communicate(text, voice=voice, pitch=pitch, rate=rate)
+        await communicate.save(str(temp_path))
+        audio_bytes = temp_path.read_bytes()
+        return Response(content=audio_bytes, media_type="audio/mpeg")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"TTS synthesis failed: {e}")
+    finally:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except Exception:
+            pass
 
 
 # -------------------------------------------------

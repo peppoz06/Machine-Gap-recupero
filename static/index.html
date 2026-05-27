@@ -19,10 +19,50 @@ Enter a topic or concern, and watch them respond and discuss about it.</p>
       <div style="display:flex; gap:6px; align-items:center;">
         <label for="voice-select-giuseppe" style="font-size:0.9rem;">Giuseppe voice:</label>
         <select id="voice-select-giuseppe" style="padding:6px;"></select>
+        <button id="preview-voice-giuseppe" type="button" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">Preview hello</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label for="pitch-select-giuseppe" style="font-size:0.9rem;">Pitch:</label>
+        <input id="pitch-select-giuseppe" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
+        <span id="pitch-value-giuseppe" style="min-width:3ch; font-family:monospace;"></span>
+        <label for="rate-select-giuseppe" style="font-size:0.9rem; margin-left:8px;">Rate:</label>
+        <input id="rate-select-giuseppe" type="range" min="0.5" max="2.0" step="0.05" style="width:120px;">
+        <span id="rate-value-giuseppe" style="min-width:3ch; font-family:monospace;"></span>
+        <label for="reverb-select-giuseppe" style="font-size:0.9rem; margin-left:8px;">Reverb:</label>
+        <input id="reverb-select-giuseppe" type="range" min="0" max="1" step="0.01" style="width:100px;">
+        <span id="reverb-value-giuseppe" style="min-width:3ch; font-family:monospace;">0.00</span>
+        <label for="distortion-select-giuseppe" style="font-size:0.9rem; margin-left:8px;">Dist:</label>
+        <input id="distortion-select-giuseppe" type="range" min="0" max="1" step="0.01" style="width:100px;">
+        <span id="distortion-value-giuseppe" style="min-width:3ch; font-family:monospace;">0.00</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label for="pitch-select-giuseppe" style="font-size:0.9rem;">Pitch:</label>
+        <input id="pitch-select-giuseppe" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
+        <span id="pitch-value-giuseppe" style="min-width:3ch; font-family:monospace;"></span>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <label for="voice-select-martina" style="font-size:0.9rem;">Martina voice:</label>
         <select id="voice-select-martina" style="padding:6px;"></select>
+        <button id="preview-voice-martina" type="button" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">Preview hello</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label for="pitch-select-martina" style="font-size:0.9rem;">Pitch:</label>
+        <input id="pitch-select-martina" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
+        <span id="pitch-value-martina" style="min-width:3ch; font-family:monospace;"></span>
+        <label for="rate-select-martina" style="font-size:0.9rem; margin-left:8px;">Rate:</label>
+        <input id="rate-select-martina" type="range" min="0.5" max="2.0" step="0.05" style="width:120px;">
+        <span id="rate-value-martina" style="min-width:3ch; font-family:monospace;"></span>
+        <label for="reverb-select-martina" style="font-size:0.9rem; margin-left:8px;">Reverb:</label>
+        <input id="reverb-select-martina" type="range" min="0" max="1" step="0.01" style="width:100px;">
+        <span id="reverb-value-martina" style="min-width:3ch; font-family:monospace;">0.00</span>
+        <label for="distortion-select-martina" style="font-size:0.9rem; margin-left:8px;">Dist:</label>
+        <input id="distortion-select-martina" type="range" min="0" max="1" step="0.01" style="width:100px;">
+        <span id="distortion-value-martina" style="min-width:3ch; font-family:monospace;">0.00</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <label for="pitch-select-martina" style="font-size:0.9rem;">Pitch:</label>
+        <input id="pitch-select-martina" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
+        <span id="pitch-value-martina" style="min-width:3ch; font-family:monospace;"></span>
       </div>
       <div style="margin-left:8px;">
         <button id="voice-toggle" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">🔊 Enable Voice</button>
@@ -56,7 +96,7 @@ Enter a topic or concern, and watch them respond and discuss about it.</p>
 
   <!-- Scripts are split into small files for readability -->
   <script src="/static/scripts/logging.js?v=1"></script>
-  <script src="/static/scripts/tts.js?v=3"></script>
+  <script src="/static/scripts/tts.js?v=9"></script>
   <script src="/static/scripts/chat.js?v=6"></script>
   <script src="/static/scripts/api.js?v=3"></script>
   <script src="/static/scripts/main.js?v=4"></script>

@@ -48,15 +48,8 @@ if (!form) {
     stageOutput.style.display = "block";
     logClear(true); // Clear output stage logs
     
-    // Initialize TTS system
-    console.log("Checking if initTTS is available... typeof initTTS =", typeof initTTS);
-    console.log("window.initTTS =", window.initTTS);
-    if (typeof initTTS === 'function') {
-      console.log("✓ Calling initTTS()");
-      initTTS();
-    } else {
-      console.error("❌ initTTS is not a function! typeof =", typeof initTTS);
-    }
+    // Text-to-speech removed: no initialization required
+    console.log("Text-to-speech disabled: skipping initTTS()");
 
     // Clear previous output
     dialogueDiv.innerHTML = "";

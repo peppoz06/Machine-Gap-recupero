@@ -7,6 +7,7 @@
   "ollama_model": "llama3.2",
   "model_switch_exchange": 6,
   "model_switch_target": "llama3.2:1b ",
+  "elevenlabs_api_key": "sk_c30cca14530602e26c3009dee0088b1fa541802f9d5b70a5",
 
   "agents": {
     "giuseppe": {
