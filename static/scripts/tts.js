@@ -61,6 +61,46 @@ var TTS_DEFAULT_DISTORTIONS = {
 	'Agente 1': 0.5
 };
 
+var activeSpeechAudio = null;
+var activeSpeechAudioContext = null;
+var activeSpeechAudioSource = null;
+var ttsCancelled = false;
+
+window.stopCurrentSpeech = function() {
+	ttsCancelled = true;
+	try {
+		if (window.speechSynthesis) {
+			window.speechSynthesis.cancel();
+		}
+	} catch (e) {}
+
+	if (activeSpeechAudio) {
+		try {
+			activeSpeechAudio.pause();
+			activeSpeechAudio.src = '';
+		} catch (e) {}
+		activeSpeechAudio = null;
+	}
+
+	if (activeSpeechAudioSource) {
+		try {
+			activeSpeechAudioSource.stop(0);
+		} catch (e) {}
+		activeSpeechAudioSource = null;
+	}
+
+	if (activeSpeechAudioContext) {
+		try {
+			activeSpeechAudioContext.close();
+		} catch (e) {}
+		activeSpeechAudioContext = null;
+	}
+};
+
+window.resetCurrentSpeech = function() {
+	ttsCancelled = false;
+};
+
 var TTS_BROWSER_VOICE_ALIASES = {
 	shelley: ['Shelley', 'Shelley (en-US)', 'en-US Shelley'],
 	junior: ['Junior', 'Junior (en-US)', 'en-US Junior']
@@ -511,23 +551,36 @@ if (document.readyState === 'loading') {
 // Try to request backend synthesis for the selected voice.
 function requestBackendTTS(text, voice, pitch, rate, reverb, distortion) {
 	return new Promise(function(resolve, reject) {
+		if (ttsCancelled) {
+			return resolve('cancelled');
+		}
+
 		try {
 			fetch('http://127.0.0.1:8000/tts', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ text: text, voice: voice, pitch: pitch, rate: rate, reverb: reverb, distortion: distortion })
 			}).then(function(response) {
+				if (ttsCancelled) {
+					return resolve('cancelled');
+				}
+
 				if (!response.ok) {
 					throw new Error('tts-http-' + response.status);
 				}
 				return response.blob();
 				}).then(function(blob) {
+					if (ttsCancelled) {
+						return resolve('cancelled');
+					}
+
 					// play via WebAudio with effects if available
 					try {
 						playAudioWithEffects(blob, reverb, distortion, rate).then(function() { resolve('ended'); }).catch(function(err) { throw err; });
 					} catch (e) {
 						// fallback to simple audio element
 						var audio = new Audio(URL.createObjectURL(blob));
+						activeSpeechAudio = audio;
 						audio.onended = function() { URL.revokeObjectURL(audio.src); resolve('ended'); };
 						audio.onerror = function() { URL.revokeObjectURL(audio.src); reject(new Error('audio-error')); };
 						var playResult = audio.play();
@@ -551,8 +604,16 @@ function playAudioWithEffects(blob, reverb, distortion, rate) {
 		reader.onload = function() {
 			try {
 				var ctx = new AudioCtx();
+				activeSpeechAudioContext = ctx;
 				ctx.decodeAudioData(reader.result, function(buffer) {
+					if (ttsCancelled) {
+						try { ctx.close(); } catch (e) {}
+						resolve('cancelled');
+						return;
+					}
+
 					var src = ctx.createBufferSource();
+					activeSpeechAudioSource = src;
 					src.buffer = buffer;
 					src.playbackRate.value = Number(rate) || 1;
 
@@ -580,6 +641,8 @@ function playAudioWithEffects(blob, reverb, distortion, rate) {
 					wetGain.connect(ctx.destination);
 
 					src.onended = function() {
+						activeSpeechAudioSource = null;
+						activeSpeechAudioContext = null;
 						try { ctx.close(); } catch (e) {}
 						resolve('ended');
 					};
@@ -621,6 +684,7 @@ function createReverbImpulse(ctx, reverb) {
 
 function speakViaSpeechSynthesis(text, speaker) {
 	return new Promise(function(resolve) {
+		if (ttsCancelled) return resolve('cancelled');
 		if (!window.speechSynthesis) return resolve('no-speech-api');
 		var utter = new SpeechSynthesisUtterance(text);
 		utter.lang = 'en-US';
@@ -634,6 +698,10 @@ function speakViaSpeechSynthesis(text, speaker) {
 		}
 		utter.onend = function() { resolve('ended'); };
 		utter.onerror = function() { resolve('error'); };
+		if (ttsCancelled) {
+			resolve('cancelled');
+			return;
+		}
 		try { window.speechSynthesis.speak(utter); }
 		catch (e) { resolve('error'); }
 	});
@@ -642,6 +710,7 @@ function speakViaSpeechSynthesis(text, speaker) {
 // Public function: speakTurn
 window.speakTurn = function(speaker, text) {
 	return new Promise(function(resolve) {
+		if (ttsCancelled) return resolve('cancelled');
 		if (!text || text.trim().length === 0) return resolve();
 		var preferred = getSelectedVoice(speaker);
 		var preferredPitch = getSelectedPitch(speaker);

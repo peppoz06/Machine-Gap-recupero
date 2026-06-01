@@ -4,8 +4,9 @@
 
 console.log("api.js loading...");
 
-async function sendPrompt(prompt, onTurn, onMetrics, onError) {
+async function sendPrompt(prompt, onTurn, onMetrics, onError, options) {
   console.log("sendPrompt called with prompt:", prompt.substring(0, 50));
+  var signal = options && options.signal;
   
   try {
     logClear(true);
@@ -13,6 +14,7 @@ async function sendPrompt(prompt, onTurn, onMetrics, onError) {
     const response = await fetch("/stream_chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: signal,
       body: JSON.stringify({ prompt: prompt }),
     });
 
@@ -27,6 +29,10 @@ async function sendPrompt(prompt, onTurn, onMetrics, onError) {
     let buffer = "";
 
     while (true) {
+      if (signal && signal.aborted) {
+        throw new DOMException("The operation was aborted.", "AbortError");
+      }
+
       const { done, value } = await reader.read();
       if (done) break;
 
@@ -82,8 +88,14 @@ async function sendPrompt(prompt, onTurn, onMetrics, onError) {
 
     console.log("Stream ended successfully");
   } catch (error) {
+    if (error && error.name === "AbortError") {
+      console.log("sendPrompt aborted");
+      throw error;
+    }
+
     console.error("sendPrompt error:", error);
     logError("Fetch error: " + error.message, true);
     onError(error);
+    throw error;
   }
 }

@@ -10,8 +10,39 @@ var isProcessingDialogue = false;
 var pendingMetrics = null;
 var queueContainer = null;
 var queueMetricsContainer = null;
+var dialogueCancelled = false;
+var dialogueSessionId = 0;
+var currentTypewriterTimer = null;
+
+function clearQueuedDialogueState() {
+  dialogueQueue = [];
+  pendingMetrics = null;
+  isProcessingDialogue = false;
+  queueContainer = null;
+  queueMetricsContainer = null;
+  if (currentTypewriterTimer) {
+    clearInterval(currentTypewriterTimer);
+    currentTypewriterTimer = null;
+  }
+}
+
+window.resetDialogueProcessing = function() {
+  dialogueCancelled = false;
+  dialogueSessionId += 1;
+  clearQueuedDialogueState();
+};
+
+window.stopDialogueProcessing = function() {
+  dialogueCancelled = true;
+  dialogueSessionId += 1;
+  clearQueuedDialogueState();
+};
 
 function enqueueDialogueTurn(turn, container, metricsContainer) {
+  if (dialogueCancelled) {
+    return;
+  }
+
   queueContainer = container;
   queueMetricsContainer = metricsContainer;
   dialogueQueue.push(turn);
@@ -19,6 +50,10 @@ function enqueueDialogueTurn(turn, container, metricsContainer) {
 }
 
 function setDialogueMetrics(metricsObj) {
+  if (dialogueCancelled) {
+    return;
+  }
+
   console.log("Metrics received");
   pendingMetrics = metricsObj;
 
@@ -36,6 +71,10 @@ function setDialogueMetrics(metricsObj) {
 
 // Process queued turns sequentially: show text -> play TTS -> next
 function processNextQueuedTurn() {
+  if (dialogueCancelled) {
+    return;
+  }
+
   if (isProcessingDialogue) {
     return;
   }
@@ -56,6 +95,7 @@ function processNextQueuedTurn() {
 
   var turn = dialogueQueue.shift();
   isProcessingDialogue = true;
+  var sessionId = dialogueSessionId;
 
   console.log("Rendering queued turn", turn.speaker);
 
@@ -81,6 +121,9 @@ function processNextQueuedTurn() {
     speakerClass = dialogueQueue.length % 2 === 0 ? "msg-giuseppe" : "msg-martina";
   }
   div.className = "msg " + speakerClass;
+  if ((turn.text || "").length > 180) {
+    div.classList.add("is-long");
+  }
   div.innerHTML = "<span class=\"msg-content\"></span>";
   div.style.opacity = "1";  // Always visible
   queueContainer.appendChild(div);
@@ -91,18 +134,38 @@ function processNextQueuedTurn() {
   console.log("✓ Text container created for " + turn.speaker);
 
   // 2. Typewriter effect + progressive TTS
-  runTypewriter(turn.text, contentSpan, 12, function() {
+  runTypewriter(turn.text, contentSpan, 12, sessionId, function() {
+    if (dialogueCancelled || sessionId !== dialogueSessionId) {
+      return;
+    }
+
     console.log("✓ Turn complete (typing) for " + turn.speaker);
     // After text is displayed, try to play TTS via speakTurn (backend provider or SpeechSynthesis)
     if (typeof speakTurn === 'function') {
       try {
         speakTurn(turn.speaker, turn.text).then(function() {
+          if (dialogueCancelled || sessionId !== dialogueSessionId) {
+            return;
+          }
+
           setTimeout(function() {
+            if (dialogueCancelled || sessionId !== dialogueSessionId) {
+              return;
+            }
+
             isProcessingDialogue = false;
             processNextQueuedTurn();
           }, 200);
         }).catch(function() {
+          if (dialogueCancelled || sessionId !== dialogueSessionId) {
+            return;
+          }
+
           setTimeout(function() {
+            if (dialogueCancelled || sessionId !== dialogueSessionId) {
+              return;
+            }
+
             isProcessingDialogue = false;
             processNextQueuedTurn();
           }, 200);
@@ -110,6 +173,10 @@ function processNextQueuedTurn() {
       } catch (e) {
         console.warn('speakTurn call failed', e);
         setTimeout(function() {
+          if (dialogueCancelled || sessionId !== dialogueSessionId) {
+            return;
+          }
+
           isProcessingDialogue = false;
           processNextQueuedTurn();
         }, 200);
@@ -117,6 +184,10 @@ function processNextQueuedTurn() {
     } else {
       // No TTS available, just continue
       setTimeout(function() {
+        if (dialogueCancelled || sessionId !== dialogueSessionId) {
+          return;
+        }
+
         isProcessingDialogue = false;
         processNextQueuedTurn();
       }, 200);
@@ -126,7 +197,7 @@ function processNextQueuedTurn() {
 
 // Queue a turn for TTS and execute callback when finished
 // runTypewriter: simple typewriter that reveals text in the target span
-function runTypewriter(fullText, contentSpan, intervalMs, onComplete) {
+function runTypewriter(fullText, contentSpan, intervalMs, sessionId, onComplete) {
   if (!fullText || fullText.trim().length === 0) {
     contentSpan.textContent = '';
     if (onComplete) onComplete();
@@ -135,12 +206,23 @@ function runTypewriter(fullText, contentSpan, intervalMs, onComplete) {
 
   var idx = 0;
   contentSpan.textContent = '';
-  var timer = setInterval(function() {
+  if (currentTypewriterTimer) {
+    clearInterval(currentTypewriterTimer);
+  }
+
+  currentTypewriterTimer = setInterval(function() {
+    if (dialogueCancelled || sessionId !== dialogueSessionId) {
+      clearInterval(currentTypewriterTimer);
+      currentTypewriterTimer = null;
+      return;
+    }
+
     contentSpan.textContent += fullText.charAt(idx);
     idx++;
     contentSpan.parentElement.parentElement.scrollTop = contentSpan.parentElement.parentElement.scrollHeight;
     if (idx >= fullText.length) {
-      clearInterval(timer);
+      clearInterval(currentTypewriterTimer);
+      currentTypewriterTimer = null;
       if (onComplete) onComplete();
     }
   }, intervalMs || 20);

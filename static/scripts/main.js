@@ -16,6 +16,51 @@ var settingsPanel = document.getElementById("settings-panel");
 var conversationStage = document.querySelector("#stage-output .conversation-stage");
 var dialogueDiv = document.getElementById("dialogue");
 var metricsDiv = document.getElementById("metrics");
+var submitButton = form ? form.querySelector('button[type="submit"]') : null;
+var isConversationRunning = false;
+var activePromptController = null;
+
+function setSubmitButtonState(isStopState) {
+  if (!submitButton) {
+    return;
+  }
+
+  submitButton.textContent = isStopState ? "■" : "→";
+  submitButton.setAttribute("aria-label", isStopState ? "Stop conversation" : "Submit prompt");
+}
+
+function startConversation() {
+  isConversationRunning = true;
+  setSubmitButtonState(true);
+  if (typeof resetDialogueProcessing === "function") {
+    resetDialogueProcessing();
+  }
+  if (typeof resetCurrentSpeech === "function") {
+    resetCurrentSpeech();
+  }
+}
+
+function finishConversation() {
+  isConversationRunning = false;
+  activePromptController = null;
+  setSubmitButtonState(false);
+}
+
+function stopConversation() {
+  if (activePromptController) {
+    activePromptController.abort();
+  }
+
+  if (typeof stopDialogueProcessing === "function") {
+    stopDialogueProcessing();
+  }
+
+  if (typeof stopCurrentSpeech === "function") {
+    stopCurrentSpeech();
+  }
+
+  finishConversation();
+}
 
 console.log("DOM elements found:", {
   form: !!form,
@@ -51,6 +96,11 @@ if (!form) {
     // Prevent the page from reloading (default form behavior)
     event.preventDefault();
 
+    if (isConversationRunning) {
+      stopConversation();
+      return;
+    }
+
     var prompt = input.value.trim();
 
     // Do nothing if the input is empty
@@ -61,6 +111,9 @@ if (!form) {
 
     console.log("Prompt value:", prompt);
     log("Prompt submitted: " + prompt.substring(0, 50) + "...");
+
+    startConversation();
+    activePromptController = new AbortController();
 
     // Hide input stage, show output stage
     if (conversationStage && form.parentNode !== conversationStage) {
@@ -97,11 +150,25 @@ if (!form) {
         setDialogueMetrics(metricsObj);
       },
       function (error) {
+        if (error && error.name === "AbortError") {
+          return;
+        }
+
         console.error("onError callback received", error);
         logError("Request error: " + error.message, true);
         metricsDiv.innerHTML = "<div class='msg msg-assistant'>Error: " + error.message + "</div>";
+      },
+      { signal: activePromptController.signal }
+    ).then(function() {
+      finishConversation();
+    }).catch(function(error) {
+      if (error && error.name === "AbortError") {
+        console.log("Conversation aborted by user");
+      } else {
+        console.error("sendPrompt rejected", error);
       }
-    );
+      finishConversation();
+    });
   });
 }
 
