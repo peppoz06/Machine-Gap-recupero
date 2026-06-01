@@ -17,7 +17,7 @@ http://localhost:8000
 1. **Invitation stage** with a text input
 2. Enter a prompt (e.g., "Can AI dream?")
 3. **Real-time dialogue** appears as it's generated
-4. All 7 exchanges stream live (Giuseppe ↔ Martina)
+4. All 7 exchanges stream live (Agente 2 ↔ Agente 1)
 5. Memory decay happens naturally as I0 is removed at exchange 3
 6. Metrics display at the end
 7. Dissolution message appears

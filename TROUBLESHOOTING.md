@@ -61,7 +61,7 @@ If nothing appears in the console → **Form is not submitting**
 
 If you see the response, it should start with:
 ```json
-{"type": "turn", "exchange": 1, "speaker": "Giuseppe", "text": "...
+{"type": "turn", "exchange": 1, "speaker": "Agente 2", "text": "...
 ```
 
 ## Step 5: Verify Ollama is Running
@@ -101,7 +101,7 @@ ollama serve
 **Cause**: Ollama is too slow or hanging
 **Fix**:
 - Check server terminal logs (uvicorn output)
-- Look for messages like `[/stream_chat] Exchange 4 — Martina: ...`
+- Look for messages like `[/stream_chat] Exchange 4 — Agente 1: ...`
 - If logs stop, Ollama might be waiting or crashed
 - Restart Ollama: press Ctrl+C and run `ollama serve` again
 

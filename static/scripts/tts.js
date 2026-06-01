@@ -1,5 +1,5 @@
 // -------------------------------------------------
-// tts.js — Text-to-Speech for Giuseppe and Martina
+// tts.js — Text-to-Speech for Agente 2 and Agente 1
 // -------------------------------------------------
 
 console.log("tts.js loading...");
@@ -15,7 +15,7 @@ var TTS_REVERB_STORAGE_KEY = 'machine-gap.tts.reverbs';
 var TTS_DISTORTION_STORAGE_KEY = 'machine-gap.tts.distortions';
 
 var TTS_BACKEND_VOICE_OPTIONS = [
-	{ label: 'Giuseppe (IT)', value: 'it-IT-GiuseppeMultilingualNeural' },
+	{ label: 'Agente 2 (IT)', value: 'it-IT-Agente 2MultilingualNeural' },
 	{ label: 'Elsa (IT)', value: 'it-IT-ElsaNeural' },
 	{ label: 'Isabella (IT)', value: 'it-IT-IsabellaNeural' },
 	{ label: 'Diego (IT)', value: 'it-IT-DiegoNeural' },
@@ -37,28 +37,28 @@ var TTS_BACKEND_VOICE_OPTIONS = [
 var TTS_SYSTEM_VOICES_CACHE = [];
 
 var TTS_DEFAULT_VOICES = {
-	'Giuseppe': 'Libby (en-GB)',
-	'Martina': 'Google UK English Female'
+	'Agente 2': 'Libby (en-GB)',
+	'Agente 1': 'Google UK English Female'
 };
 
 var TTS_DEFAULT_PITCHES = {
-	'Giuseppe': 0.2,
-	'Martina': 0.4
+	'Agente 2': 0.2,
+	'Agente 1': 0.4
 };
 
 var TTS_DEFAULT_RATES = {
-    'Giuseppe': 0.9,
-    'Martina': 1.0
+    'Agente 2': 0.9,
+    'Agente 1': 1.0
 };
 
 var TTS_DEFAULT_REVERBS = {
-	'Giuseppe': 0.6,
-	'Martina': 0.5
+	'Agente 2': 0.6,
+	'Agente 1': 0.5
 };
 
 var TTS_DEFAULT_DISTORTIONS = {
-	'Giuseppe': 0.35,
-	'Martina': 0.5
+	'Agente 2': 0.35,
+	'Agente 1': 0.5
 };
 
 var TTS_BROWSER_VOICE_ALIASES = {
@@ -294,11 +294,11 @@ function setSelectedDistortion(speaker, distortion) {
 }
 
 function getSpeakerRateInput(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'rate-select-giuseppe' : 'rate-select-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'rate-select-giuseppe' : 'rate-select-martina');
 }
 
 function getSpeakerRateValue(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'rate-value-giuseppe' : 'rate-value-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'rate-value-giuseppe' : 'rate-value-martina');
 }
 
 function updateRateDisplay(speaker, rate) {
@@ -307,15 +307,15 @@ function updateRateDisplay(speaker, rate) {
 }
 
 function getSpeakerSelect(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'voice-select-giuseppe' : 'voice-select-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'voice-select-giuseppe' : 'voice-select-martina');
 }
 
 function getSpeakerPitchInput(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'pitch-select-giuseppe' : 'pitch-select-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'pitch-select-giuseppe' : 'pitch-select-martina');
 }
 
 function getSpeakerPitchValue(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'pitch-value-giuseppe' : 'pitch-value-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'pitch-value-giuseppe' : 'pitch-value-martina');
 }
 
 function updatePitchDisplay(speaker, pitch) {
@@ -324,11 +324,11 @@ function updatePitchDisplay(speaker, pitch) {
 }
 
 function getSpeakerReverbInput(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'reverb-select-giuseppe' : 'reverb-select-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'reverb-select-giuseppe' : 'reverb-select-martina');
 }
 
 function getSpeakerReverbValue(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'reverb-value-giuseppe' : 'reverb-value-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'reverb-value-giuseppe' : 'reverb-value-martina');
 }
 
 function updateReverbDisplay(speaker, reverb) {
@@ -337,11 +337,11 @@ function updateReverbDisplay(speaker, reverb) {
 }
 
 function getSpeakerDistortionInput(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'distortion-select-giuseppe' : 'distortion-select-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'distortion-select-giuseppe' : 'distortion-select-martina');
 }
 
 function getSpeakerDistortionValue(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'distortion-value-giuseppe' : 'distortion-value-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'distortion-value-giuseppe' : 'distortion-value-martina');
 }
 
 function updateDistortionDisplay(speaker, distortion) {
@@ -350,7 +350,7 @@ function updateDistortionDisplay(speaker, distortion) {
 }
 
 function populateVoiceSelects() {
-	['Giuseppe', 'Martina'].forEach(function(speaker) {
+	['Agente 2', 'Agente 1'].forEach(function(speaker) {
 		var select = getSpeakerSelect(speaker);
 		if (!select) return;
 
@@ -394,7 +394,7 @@ function initSystemVoicesWatcher() {
 }
 
 function populatePitchControls() {
-	['Giuseppe', 'Martina'].forEach(function(speaker) {
+	['Agente 2', 'Agente 1'].forEach(function(speaker) {
 		var input = getSpeakerPitchInput(speaker);
 		if (!input || input.dataset.ttsPopulated === '1') return;
 
@@ -411,7 +411,7 @@ function populatePitchControls() {
 }
 
 function populateReverbControls() {
-	['Giuseppe', 'Martina'].forEach(function(speaker) {
+	['Agente 2', 'Agente 1'].forEach(function(speaker) {
 		var input = getSpeakerReverbInput(speaker);
 		if (!input || input.dataset.ttsPopulated === '1') return;
 
@@ -428,7 +428,7 @@ function populateReverbControls() {
 }
 
 function populateDistortionControls() {
-	['Giuseppe', 'Martina'].forEach(function(speaker) {
+	['Agente 2', 'Agente 1'].forEach(function(speaker) {
 		var input = getSpeakerDistortionInput(speaker);
 		if (!input || input.dataset.ttsPopulated === '1') return;
 
@@ -445,7 +445,7 @@ function populateDistortionControls() {
 }
 
 function populateRateControls() {
-	['Giuseppe', 'Martina'].forEach(function(speaker) {
+	['Agente 2', 'Agente 1'].forEach(function(speaker) {
 		var input = getSpeakerRateInput(speaker);
 		if (!input || input.dataset.ttsPopulated === '1') return;
 
@@ -462,11 +462,11 @@ function populateRateControls() {
 }
 
 function getSpeakerPreviewButton(speaker) {
-	return document.getElementById(speaker === 'Giuseppe' ? 'preview-voice-giuseppe' : 'preview-voice-martina');
+	return document.getElementById(speaker === 'Agente 2' ? 'preview-voice-giuseppe' : 'preview-voice-martina');
 }
 
 function initVoicePreviewButtons() {
-	['Giuseppe', 'Martina'].forEach(function(speaker) {
+	['Agente 2', 'Agente 1'].forEach(function(speaker) {
 		var button = getSpeakerPreviewButton(speaker);
 		if (!button || button.dataset.ttsPopulated === '1') return;
 
@@ -512,7 +512,7 @@ if (document.readyState === 'loading') {
 function requestBackendTTS(text, voice, pitch, rate, reverb, distortion) {
 	return new Promise(function(resolve, reject) {
 		try {
-			fetch('/tts', {
+			fetch('http://127.0.0.1:8000/tts', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ text: text, voice: voice, pitch: pitch, rate: rate, reverb: reverb, distortion: distortion })

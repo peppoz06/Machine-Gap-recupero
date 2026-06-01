@@ -7,92 +7,105 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <button id="settings-toggle" class="settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Open voice settings">
+    ⚙
+  </button>
 
-  <!-- Stage 1: Invitation & Input -->
-  <div id="stage-input">
-    <h1>Machine Gap</h1>
-    <p>Martina and Giuseppe are two AI mentors with different perspectives who reflect on your input and explore the future beyond hype.
-Enter a topic or concern, and watch them respond and discuss about it.</p>
-
-    <!-- Voice panel (before user input) -->
-    <div id="voice-panel" style="display:flex; gap:12px; align-items:center; margin-bottom:1rem;">
-      <div style="display:flex; gap:6px; align-items:center;">
-        <label for="voice-select-giuseppe" style="font-size:0.9rem;">Giuseppe voice:</label>
-        <select id="voice-select-giuseppe" style="padding:6px;"></select>
-        <button id="preview-voice-giuseppe" type="button" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">Preview hello</button>
-      </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <label for="pitch-select-giuseppe" style="font-size:0.9rem;">Pitch:</label>
-        <input id="pitch-select-giuseppe" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
-        <span id="pitch-value-giuseppe" style="min-width:3ch; font-family:monospace;"></span>
-        <label for="rate-select-giuseppe" style="font-size:0.9rem; margin-left:8px;">Rate:</label>
-        <input id="rate-select-giuseppe" type="range" min="0.5" max="2.0" step="0.05" style="width:120px;">
-        <span id="rate-value-giuseppe" style="min-width:3ch; font-family:monospace;"></span>
-        <label for="reverb-select-giuseppe" style="font-size:0.9rem; margin-left:8px;">Reverb:</label>
-        <input id="reverb-select-giuseppe" type="range" min="0" max="1" step="0.01" style="width:100px;">
-        <span id="reverb-value-giuseppe" style="min-width:3ch; font-family:monospace;">0.00</span>
-        <label for="distortion-select-giuseppe" style="font-size:0.9rem; margin-left:8px;">Dist:</label>
-        <input id="distortion-select-giuseppe" type="range" min="0" max="1" step="0.01" style="width:100px;">
-        <span id="distortion-value-giuseppe" style="min-width:3ch; font-family:monospace;">0.00</span>
-      </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <label for="pitch-select-giuseppe" style="font-size:0.9rem;">Pitch:</label>
-        <input id="pitch-select-giuseppe" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
-        <span id="pitch-value-giuseppe" style="min-width:3ch; font-family:monospace;"></span>
-      </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <label for="voice-select-martina" style="font-size:0.9rem;">Martina voice:</label>
-        <select id="voice-select-martina" style="padding:6px;"></select>
-        <button id="preview-voice-martina" type="button" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">Preview hello</button>
-      </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <label for="pitch-select-martina" style="font-size:0.9rem;">Pitch:</label>
-        <input id="pitch-select-martina" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
-        <span id="pitch-value-martina" style="min-width:3ch; font-family:monospace;"></span>
-        <label for="rate-select-martina" style="font-size:0.9rem; margin-left:8px;">Rate:</label>
-        <input id="rate-select-martina" type="range" min="0.5" max="2.0" step="0.05" style="width:120px;">
-        <span id="rate-value-martina" style="min-width:3ch; font-family:monospace;"></span>
-        <label for="reverb-select-martina" style="font-size:0.9rem; margin-left:8px;">Reverb:</label>
-        <input id="reverb-select-martina" type="range" min="0" max="1" step="0.01" style="width:100px;">
-        <span id="reverb-value-martina" style="min-width:3ch; font-family:monospace;">0.00</span>
-        <label for="distortion-select-martina" style="font-size:0.9rem; margin-left:8px;">Dist:</label>
-        <input id="distortion-select-martina" type="range" min="0" max="1" step="0.01" style="width:100px;">
-        <span id="distortion-value-martina" style="min-width:3ch; font-family:monospace;">0.00</span>
-      </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <label for="pitch-select-martina" style="font-size:0.9rem;">Pitch:</label>
-        <input id="pitch-select-martina" type="range" min="0.5" max="1.5" step="0.05" style="width:120px;">
-        <span id="pitch-value-martina" style="min-width:3ch; font-family:monospace;"></span>
-      </div>
-      <div style="margin-left:8px;">
-        <button id="voice-toggle" style="padding:6px 10px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">🔊 Enable Voice</button>
-      </div>
-      <div style="margin-left:auto; font-size:0.85rem; color:#666;">(per-utente preferenze salvate)</div>
+  <aside id="settings-panel" class="settings-panel" hidden>
+    <div class="settings-panel__header">
+      <p class="settings-panel__eyebrow">Voice settings</p>
+      <h2>Choose the voices</h2>
+      <p class="settings-panel__copy">Pick the voice, pitch, rate, reverb, and distortion for Agente 2 and Agente 1.</p>
     </div>
 
-    <form id="form">
-      <input id="input" type="text" placeholder="Enter your prompt..." autocomplete="off">
-      <button type="submit">Submit</button>
-    </form>
-    <!-- Status/logging area -->
-    <div id="status" style="margin-top:1rem; font-size:0.85rem; color:#666; border:1px solid #ccc; padding:8px; min-height:2rem; font-family:monospace; white-space:pre-wrap; word-break:break-word;"></div>
-  </div>
+    <div class="voice-grid">
+      <section class="voice-card">
+        <div class="voice-card__head">
+          <h3>Agente 2</h3>
+          <button id="preview-voice-giuseppe" type="button">Preview hello</button>
+        </div>
+        <label class="voice-field">
+          <span>Voice</span>
+          <select id="voice-select-giuseppe"></select>
+        </label>
+        <label class="voice-slider">
+          <span>Pitch</span>
+          <input id="pitch-select-giuseppe" type="range" min="0.5" max="1.5" step="0.05">
+          <strong id="pitch-value-giuseppe"></strong>
+        </label>
+        <label class="voice-slider">
+          <span>Rate</span>
+          <input id="rate-select-giuseppe" type="range" min="0.5" max="2.0" step="0.05">
+          <strong id="rate-value-giuseppe"></strong>
+        </label>
+        <label class="voice-slider">
+          <span>Reverb</span>
+          <input id="reverb-select-giuseppe" type="range" min="0" max="1" step="0.01">
+          <strong id="reverb-value-giuseppe"></strong>
+        </label>
+        <label class="voice-slider">
+          <span>Dist</span>
+          <input id="distortion-select-giuseppe" type="range" min="0" max="1" step="0.01">
+          <strong id="distortion-value-giuseppe"></strong>
+        </label>
+      </section>
 
-  <!-- Stage 2: Dialogue & Metrics (hidden until submitted) -->
-  <div id="stage-output" style="display:none;">
-    <h1>Machine Gap</h1>
-    <!-- voice panel moved to input stage -->
-    <!-- Voice control button -->
-    <div style="margin-bottom:1rem;">
-      <button id="voice-toggle" style="padding:8px 16px; border:1px solid #000; background:#fff; font-family:monospace; cursor:pointer;">🔊 Enable Voice</button>
+      <section class="voice-card">
+        <div class="voice-card__head">
+          <h3>Agente 1</h3>
+          <button id="preview-voice-martina" type="button">Preview hello</button>
+        </div>
+        <label class="voice-field">
+          <span>Voice</span>
+          <select id="voice-select-martina"></select>
+        </label>
+        <label class="voice-slider">
+          <span>Pitch</span>
+          <input id="pitch-select-martina" type="range" min="0.5" max="1.5" step="0.05">
+          <strong id="pitch-value-martina"></strong>
+        </label>
+        <label class="voice-slider">
+          <span>Rate</span>
+          <input id="rate-select-martina" type="range" min="0.5" max="2.0" step="0.05">
+          <strong id="rate-value-martina"></strong>
+        </label>
+        <label class="voice-slider">
+          <span>Reverb</span>
+          <input id="reverb-select-martina" type="range" min="0" max="1" step="0.01">
+          <strong id="reverb-value-martina"></strong>
+        </label>
+        <label class="voice-slider">
+          <span>Dist</span>
+          <input id="distortion-select-martina" type="range" min="0" max="1" step="0.01">
+          <strong id="distortion-value-martina"></strong>
+        </label>
+      </section>
     </div>
-    <!-- Status/logging area -->
-    <div id="status-output" style="margin-bottom:1rem; font-size:0.85rem; color:#666; border:1px solid #ccc; padding:8px; min-height:1rem; font-family:monospace; white-space:pre-wrap; word-break:break-word;"></div>
-    <!-- This is where the dialogue appears -->
-    <div id="dialogue"></div>
-    <!-- Metrics displayed at the end -->
-    <div id="metrics"></div>
-  </div>
+
+    <button id="voice-toggle" class="voice-toggle" type="button">Enable voice</button>
+  </aside>
+
+  <main class="app-shell">
+    <section id="stage-input" class="stage stage-input">
+      <div class="landing-card">
+        <div class="hero-block">
+          <div class="hero-mark" aria-hidden="true"></div>
+          <p class="hero-copy">An interactive installation that stages a confrontation between two artificial agents with opposing philosophies. The user submits a prompt, two contrasting voices debate the topic, and as memory decays, coherence collapses.</p>
+        </div>
+        <form id="form" class="composer">
+          <input id="input" type="text" placeholder="input utente" autocomplete="off">
+          <button type="submit" aria-label="Submit prompt">→</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="stage-output" class="stage stage-output" style="display:none;">
+      <div class="conversation-stage">
+        <div id="dialogue" class="dialogue"></div>
+        <div id="metrics" class="metrics" hidden></div>
+      </div>
+    </section>
+  </main>
 
   <!-- Scripts are split into small files for readability -->
   <script src="/static/scripts/logging.js?v=1"></script>

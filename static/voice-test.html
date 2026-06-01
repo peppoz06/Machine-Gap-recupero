@@ -57,14 +57,14 @@
   </div>
 
   <div class="test-section">
-    <h2>3. Test Giuseppe Voice</h2>
-    <button onclick="testGiuseppe()">🎤 Test Giuseppe</button>
+    <h2>3. Test Agente 2 Voice</h2>
+    <button onclick="testAgente 2()">🎤 Test Agente 2</button>
     <div id="giuseppe-output" class="output"></div>
   </div>
 
   <div class="test-section">
-    <h2>4. Test Martina Voice</h2>
-    <button onclick="testMartina()">🎤 Test Martina</button>
+    <h2>4. Test Agente 1 Voice</h2>
+    <button onclick="testAgente 1()">🎤 Test Agente 1</button>
     <div id="martina-output" class="output"></div>
   </div>
 
@@ -141,11 +141,11 @@
       });
     }
 
-    function testGiuseppe() {
+    function testAgente 2() {
       var output = 'giuseppe-output';
       document.getElementById(output).innerHTML = '';
       
-      log(output, 'Testing Giuseppe voice...', 'info');
+      log(output, 'Testing Agente 2 voice...', 'info');
       
       var synth = window.speechSynthesis;
       var utterance = new SpeechSynthesisUtterance('Good morning. Anxiety is a defect of reason, not a feature.');
@@ -167,11 +167,11 @@
       }
       
       utterance.onstart = function() {
-        log(output, '▶️ Giuseppe started speaking...', 'success');
+        log(output, '▶️ Agente 2 started speaking...', 'success');
       };
       
       utterance.onend = function() {
-        log(output, '⏹️ Giuseppe finished', 'success');
+        log(output, '⏹️ Agente 2 finished', 'success');
       };
       
       utterance.onerror = function(e) {
@@ -185,11 +185,11 @@
       }
     }
 
-    function testMartina() {
+    function testAgente 1() {
       var output = 'martina-output';
       document.getElementById(output).innerHTML = '';
       
-      log(output, 'Testing Martina voice...', 'info');
+      log(output, 'Testing Agente 1 voice...', 'info');
       
       var synth = window.speechSynthesis;
       var utterance = new SpeechSynthesisUtterance('But perhaps anxiety is also an opportunity for connection and growth.');
@@ -212,11 +212,11 @@
       }
       
       utterance.onstart = function() {
-        log(output, '▶️ Martina started speaking...', 'success');
+        log(output, '▶️ Agente 1 started speaking...', 'success');
       };
       
       utterance.onend = function() {
-        log(output, '⏹️ Martina finished', 'success');
+        log(output, '⏹️ Agente 1 finished', 'success');
       };
       
       utterance.onerror = function(e) {
@@ -251,8 +251,8 @@
       log(output, 'Starting dialogue sequence...', 'info');
       
       var sequence = [
-        { speaker: 'Giuseppe', text: 'Testing Giuseppe.' },
-        { speaker: 'Martina', text: 'Testing Martina.' }
+        { speaker: 'Agente 2', text: 'Testing Agente 2.' },
+        { speaker: 'Agente 1', text: 'Testing Agente 1.' }
       ];
       
       function runNext(index) {
@@ -264,7 +264,7 @@
         var item = sequence[index];
         var utterance = new SpeechSynthesisUtterance(item.text);
         
-        if (item.speaker === 'Martina') {
+        if (item.speaker === 'Agente 1') {
           utterance.pitch = 1.3;
           utterance.rate = 1.0;
           var femaleVoice = voices.find(function(v) { 

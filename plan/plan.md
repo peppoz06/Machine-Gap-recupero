@@ -34,8 +34,8 @@ The system captures and stores the input as the starting condition for the dialo
 Upon submission, two chatbots with distinct personalities are instantiated.
 Each agent is configured with predefined behavioral rules, tone, and ideological stance.
 
-Chatbot Giuseppe: deterministic, rational, reductionist.
-Chatbot Martina: empathetic, interpretative, expansive.
+Chatbot Agente 2: deterministic, rational, reductionist.
+Chatbot Agente 1: empathetic, interpretative, expansive.
 
 This step marks the transition from user-driven input to system-driven output.
 
@@ -102,9 +102,9 @@ Once the input is received, the system activates the conversational structure th
 
   #### System Prompt (Installation Logic)
 
-The user provides an input describing a personal concern about the future or any topic relevant to their life. Based on this input, a dialogue begins between two chatbots: **Giuseppe** and **Martina**, who embody opposing perspectives.
+The user provides an input describing a personal concern about the future or any topic relevant to their life. Based on this input, a dialogue begins between two chatbots: **Agente 2** and **Agente 1**, who embody opposing perspectives.
 
-**Giuseppe — Personality**
+**Agente 2 — Personality**
 
 * **Communicative Character:** cynical, lucid, ruthlessly rational. Tone dry, sharp, devoid of emotion. No comfort, empathy, or doubt.
 * **Tone of Voice:**
@@ -122,7 +122,7 @@ The user provides an input describing a personal concern about the future or any
 
 ---
 
-**Martina — Personality**
+**Agente 1 — Personality**
 
 * **Communicative Character:** empathetic, warm, deeply human. Tone gentle, emotionally rich, reflective.
 * **Tone of Voice:**
@@ -185,8 +185,8 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 ### Exchange 1 — Input Initialization
 
-* **Giuseppe:** User Input (I₀)
-* **Martina:** User Input (I₀) + Giuseppe (Exchange 1)
+* **Agente 2:** User Input (I₀)
+* **Agente 1:** User Input (I₀) + Agente 2 (Exchange 1)
 
 → Fully grounded, maximum coherence
 
@@ -194,8 +194,8 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 ### Exchange 2 — Input + First Memory
 
-* **Giuseppe:** I₀ + Exchange 1
-* **Martina:** I₀ + Exchange 1 + Giuseppe (Exchange 2)
+* **Agente 2:** I₀ + Exchange 1
+* **Agente 1:** I₀ + Exchange 1 + Agente 2 (Exchange 2)
 
 → Peak continuity
 
@@ -205,9 +205,9 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 * **System:** removes I₀
 
-* **Giuseppe:** Exchange 2 + Martina (Exchange 1)
+* **Agente 2:** Exchange 2 + Agente 1 (Exchange 1)
 
-* **Martina:** Exchange 2 + Giuseppe (Exchange 3)
+* **Agente 1:** Exchange 2 + Agente 2 (Exchange 3)
 
 → Beginning of drift
 
@@ -215,8 +215,8 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 ### Exchange 4 — Memory Reduction
 
-* **Giuseppe:** Exchange 3
-* **Martina:** Giuseppe (Exchange 4) + Martina (Exchange 3)
+* **Agente 2:** Exchange 3
+* **Agente 1:** Agente 2 (Exchange 4) + Agente 1 (Exchange 3)
 
 → Local coherence only
 
@@ -224,8 +224,8 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 ### Exchange 5 — Fragmented Memory
 
-* **Giuseppe:** Martina (Exchange 4)
-* **Martina:** Giuseppe (Exchange 5)
+* **Agente 2:** Agente 1 (Exchange 4)
+* **Agente 1:** Agente 2 (Exchange 5)
 
 → No shared context
 
@@ -233,8 +233,8 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 ### Exchange 6 — Minimal State
 
-* **Giuseppe:** Martina (Exchange 5)
-* **Martina:** Giuseppe (Exchange 6)
+* **Agente 2:** Agente 1 (Exchange 5)
+* **Agente 1:** Agente 2 (Exchange 6)
 
 → Purely reactive dialogue
 
@@ -244,9 +244,9 @@ At each exchange, the two chatbots access only partial and asymmetric informatio
 
 * **System:** clears memory, restores I₀
 
-* **Giuseppe:** I₀
+* **Agente 2:** I₀
 
-* **Martina:** I₀ + Giuseppe (Exchange 7)
+* **Agente 1:** I₀ + Agente 2 (Exchange 7)
 
 → Loop-like restart
 

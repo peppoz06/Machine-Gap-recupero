@@ -26,7 +26,7 @@ chat.js: processNextTurn() [1-indexed loop]
     ├─ Create text div, show on canvas
     ├─ queueTurnWithCallback(speaker, text, onComplete)
     │  ├─ Create SpeechSynthesisUtterance
-    │  ├─ Select voice (Martina = female, Giuseppe = male)
+    │  ├─ Select voice (Agente 1 = female, Agente 2 = male)
     │  ├─ synth.speak(utterance)
     │  └─ When onend fires → execute callback
     ├─ Callback fires onComplete()
@@ -50,19 +50,19 @@ All turns complete → renderMetrics() + showDissolution()
 
 ### With TTS Enabled (Default)
 ```
-Display: "Martina: Emotion is the highest truth..."
-Audio:   🔊 [Martina speaking for ~4-6 seconds]
+Display: "Agente 1: Emotion is the highest truth..."
+Audio:   🔊 [Agente 1 speaking for ~4-6 seconds]
 Wait:    [queue waits for onend event]
-Next:    Display "Giuseppe: Logic trumps emotion..."
-Audio:   🔊 [Giuseppe speaking for ~4-6 seconds]
+Next:    Display "Agente 2: Logic trumps emotion..."
+Audio:   🔊 [Agente 2 speaking for ~4-6 seconds]
 ...repeat until all 12 turns complete
 ```
 
 ### With TTS Disabled
 ```
-Display: "Martina: Emotion is the highest truth..."
+Display: "Agente 1: Emotion is the highest truth..."
 Wait:    200ms delay
-Display: "Giuseppe: Logic trumps emotion..."
+Display: "Agente 2: Logic trumps emotion..."
 Wait:    200ms delay
 ...repeat until all 12 turns complete
 ```
@@ -90,7 +90,7 @@ curl -X POST -H "Content-Type: application/json" \
 4. Watch:
    - All 12 turns display sequentially
    - Audio plays for each turn
-   - Voices alternate between Martina (female) and Giuseppe (male)
+   - Voices alternate between Agente 1 (female) and Agente 2 (male)
    - Metrics display at end
 
 ## Queue State Variables

@@ -14,7 +14,7 @@ curl http://localhost:8000/static/scripts/tts.js | head -10
 
 # Should see:
 # // -------------------------------------------------
-# // tts.js — Text-to-Speech for Giuseppe and Martina
+# // tts.js — Text-to-Speech for Agente 2 and Agente 1
 # // -------------------------------------------------
 ```
 
@@ -70,8 +70,8 @@ Go to: **http://localhost:8000/static/voice-test.html**
 This page will tell you:
 - ✓ If browser supports TTS
 - ✓ How many voices are available
-- ✓ Let you test Giuseppe voice
-- ✓ Let you test Martina voice
+- ✓ Let you test Agente 2 voice
+- ✓ Let you test Agente 1 voice
 - ✓ Run a full dialogue test
 
 **This is the most helpful diagnostic tool!**
@@ -184,7 +184,7 @@ Try this sequence:
 2. **Go to**: http://localhost:8000/static/voice-test.html
 3. **Click**: "Check TTS Support" button
 4. **Click**: "List Voices" button
-5. **Click**: "Test Giuseppe Voice" button
+5. **Click**: "Test Agente 2 Voice" button
 6. **Listen** for audio
 
 If no audio, the problem is with your browser/system, not our code.

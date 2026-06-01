@@ -54,8 +54,8 @@ Example prompts:
 After clicking Submit, you'll see:
 1. The page transitions to the output stage
 2. Your prompt appears as the opening statement
-3. **Giuseppe** (cynical, rational) responds
-4. **Martina** (empathetic, warm) replies
+3. **Agente 2** (cynical, rational) responds
+4. **Agente 1** (empathetic, warm) replies
 5. They continue debating for all 7 exchanges
 6. Each response appears **in real-time** as it's generated
 7. Memory decays naturally (I0 prompt removed at exchange 3, restored at 7)
@@ -83,10 +83,10 @@ Form submitted!
 Prompt value: [your input]
 Calling sendPrompt with callbacks...
 Stream connected, reading events...
-onTurn callback received for Giuseppe
-renderStreamTurn called for Giuseppe
-Turn rendered: Giuseppe
-onTurn callback received for Martina
+onTurn callback received for Agente 2
+renderStreamTurn called for Agente 2
+Turn rendered: Agente 2
+onTurn callback received for Agente 1
 [... continues for all 7 exchanges ...]
 onMetrics callback received
 Stream complete.
@@ -98,13 +98,13 @@ Dialogue complete.
 The uvicorn terminal shows:
 ```
 [/stream_chat] Request received with prompt: ...
-[/stream_chat] Exchange 1 — Giuseppe: ...
-[/stream_chat] Exchange 2 — Martina: ...
-[/stream_chat] Exchange 3 — Giuseppe: ...
-[/stream_chat] Exchange 4 — Martina: ...
-[/stream_chat] Exchange 5 — Giuseppe: ...
-[/stream_chat] Exchange 6 — Martina: ...
-[/stream_chat] Exchange 7 — Giuseppe: ...
+[/stream_chat] Exchange 1 — Agente 2: ...
+[/stream_chat] Exchange 2 — Agente 1: ...
+[/stream_chat] Exchange 3 — Agente 2: ...
+[/stream_chat] Exchange 4 — Agente 1: ...
+[/stream_chat] Exchange 5 — Agente 2: ...
+[/stream_chat] Exchange 6 — Agente 1: ...
+[/stream_chat] Exchange 7 — Agente 2: ...
 [/stream_chat] Dialogue complete. Chars: XXXX, Tokens: XXX, Energy: 0.00XXXX
 ```
 
@@ -113,7 +113,7 @@ The uvicorn terminal shows:
 ### User's Perspective
 
 1. You enter a prompt
-2. Two AI agents (Giuseppe and Martina) have a live debate
+2. Two AI agents (Agente 2 and Agente 1) have a live debate
 3. Their memory of the initial prompt fades over time
 4. You watch the conversation deteriorate as context is lost
 5. Final metrics show the "energy cost" of this exchange
@@ -142,7 +142,7 @@ The uvicorn terminal shows:
 ## 🔧 Configuration
 
 Edit `settings.json` to customize:
-- Agent personalities (Giuseppe and Martina system prompts)
+- Agent personalities (Agente 2 and Agente 1 system prompts)
 - Memory schedule (what each agent sees at each exchange)
 - Prompt templates
 - Model settings (max tokens, response length)

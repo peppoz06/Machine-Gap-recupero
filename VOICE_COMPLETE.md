@@ -2,10 +2,10 @@
 
 ## What's New
 
-Machine Gap now includes **text-to-speech (TTS)** functionality! Giuseppe and Martina now speak their dialogue aloud with different voices:
+Machine Gap now includes **text-to-speech (TTS)** functionality! Agente 2 and Agente 1 now speak their dialogue aloud with different voices:
 
-- **Giuseppe**: Warm, authoritative voice with slower speech (rate: 1.0, pitch: 1.0)
-- **Martina**: Warm, engaging voice with natural speed (rate: 1.0, pitch: 1.3)
+- **Agente 2**: Warm, authoritative voice with slower speech (rate: 1.0, pitch: 1.0)
+- **Agente 1**: Warm, engaging voice with natural speed (rate: 1.0, pitch: 1.3)
 
 ## How to Use
 
@@ -32,7 +32,7 @@ As each exchange is generated and displayed, the speaker will automatically spea
 ### Features
 
 ✅ **Automatic speech queue** - Exchanges speak in order without interruption
-✅ **Different voices** - Giuseppe and Martina have distinct voices and speaking styles
+✅ **Different voices** - Agente 2 and Agente 1 have distinct voices and speaking styles
 ✅ **Toggle on/off** - Enable or disable at any time during the dialogue
 ✅ **Non-blocking** - Dialogue text appears and can be read while audio plays
 ✅ **Cross-browser** - Uses native Web Speech API (supported in all modern browsers)
@@ -45,12 +45,12 @@ Located in `static/scripts/tts.js`:
 
 ```javascript
 var voiceConfig = {
-  "Giuseppe": {
+  "Agente 2": {
     rate: 1.0,      // Slower (0.5-2.0)
     pitch: 1.2,     // Lower (0.0-2.0)
     volume: 1.0     // Full volume
   },
-  "Martina": {
+  "Agente 1": {
     rate: 1.0,      // Normal speed
     pitch: 1.3,     // Higher pitch
     volume: 1.0
@@ -61,8 +61,8 @@ var voiceConfig = {
 ### Voice Selection
 
 The system automatically selects voices based on available system voices:
-- **Martina** (neutral): Searches for "neutral", "neutral voices"
-- **Giuseppe** (neutral): Searches for "neutral", "neutral voices"
+- **Agente 1** (neutral): Searches for "neutral", "neutral voices"
+- **Agente 2** (neutral): Searches for "neutral", "neutral voices"
 
 ### Flow
 
@@ -91,12 +91,12 @@ Edit `static/scripts/tts.js`:
 
 ```javascript
 var voiceConfig = {
-  "Giuseppe": {
+  "Agente 2": {
     rate: 1.2,      // Even slower
     pitch: 0.4,     // Even deeper
     volume: 1.0
   },
-  "Martina": {
+  "Agente 1": {
     rate: 1.2,      // Faster
     pitch: 1.5,     // Higher
     volume: 1.0
@@ -120,8 +120,8 @@ utterance.voice = voices.find(v => v.name === "Samantha");
 
 In chat.js, modify the `renderStreamTurn()` function:
 ```javascript
-// Only speak for Martina
-if (turn.speaker === "Martina" && typeof speakTurn === 'function') {
+// Only speak for Agente 1
+if (turn.speaker === "Agente 1" && typeof speakTurn === 'function') {
   speakTurn(turn.speaker, turn.text);
 }
 ```
@@ -187,10 +187,10 @@ Possible improvements:
 Imagine the dialogue:
 
 **Text appears:** "Anxiety about the future is a natural response..."
-**Giuseppe speaks:** (In deep, measured voice) "Anxiety about the future is a natural response..."
+**Agente 2 speaks:** (In deep, measured voice) "Anxiety about the future is a natural response..."
 
 **Text appears:** "I'm not sure if I entirely agree that anxiety can be purely functional..."
-**Martina speaks:** (In warm, thoughtful voice) "I'm not sure if I entirely agree that anxiety can be purely functional..."
+**Agente 1 speaks:** (In warm, thoughtful voice) "I'm not sure if I entirely agree that anxiety can be purely functional..."
 
 The conversation unfolds visually AND audibly, creating a more immersive experience of machine consciousness and dialogue.
 

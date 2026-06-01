@@ -37,8 +37,8 @@ Examples:
 ### 4. Watch the real-time dialogue
 After submitting:
 1. Your prompt appears as the opening
-2. **Giuseppe** (cynical, rational) responds
-3. **Martina** (empathetic, warm) replies
+2. **Agente 2** (cynical, rational) responds
+3. **Agente 1** (empathetic, warm) replies
 4. They debate for **7 exchanges**
 5. Each response appears **in real-time** as it's generated
 6. Memory progressively decays (context is forgotten)
@@ -64,7 +64,7 @@ The uvicorn window shows:
 ## 🎛️ Customization
 
 Edit `settings.json` to change:
-- Agent personalities (what Giuseppe and Martina say)
+- Agent personalities (what Agente 2 and Agente 1 say)
 - Memory schedule (what they remember at each exchange)
 - Prompt templates
 - Model settings

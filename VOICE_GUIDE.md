@@ -8,8 +8,8 @@ When you visit the page:
 2. Click it to enable text-to-speech
 3. Button changes to **"🔊 Disable Voice"**
 4. As each turn appears, it will speak automatically with:
-   - **Giuseppe**: Lower pitch, slower speed (cynical, deliberate)
-   - **Martina**: Higher pitch, normal speed (warm, engaging)
+   - **Agente 2**: Lower pitch, slower speed (cynical, deliberate)
+   - **Agente 1**: Higher pitch, normal speed (warm, engaging)
 
 ## ⚠️ Important Requirements
 
@@ -62,7 +62,7 @@ This is normal on some systems. The browser may:
 
 This is a system limitation, not a bug.
 
-### Hear Giuseppe but not Martina (or vice versa)
+### Hear Agente 2 but not Agente 1 (or vice versa)
 
 1. Click "Disable Voice"
 2. Wait for speech to stop
@@ -80,9 +80,9 @@ If it persists:
 2. Open browser console: **F12**
 3. Type in console:
    ```javascript
-   speakTurn("Giuseppe", "This is a test from Giuseppe")
+   speakTurn("Agente 2", "This is a test from Agente 2")
    ```
-4. You should hear Giuseppe speak
+4. You should hear Agente 2 speak
 
 ### Step 2: With Dialogue
 1. Go to: http://localhost:8000
@@ -97,8 +97,8 @@ If it persists:
    tts.js loading...
    Initializing TTS system...
    TTS initialized successfully
-   Queuing speech for Giuseppe
-   Speaking for Giuseppe: [text preview]...
+   Queuing speech for Agente 2
+   Speaking for Agente 2: [text preview]...
    ```
 
 ## 📊 Browser Support Matrix
@@ -118,12 +118,12 @@ Edit `static/scripts/tts.js` to change:
 
 ```javascript
 var voiceConfig = {
-  "Giuseppe": {
+  "Agente 2": {
     rate: 0.9,      // 0.1 to 2.0 (slower = lower number)
     pitch: 0.8,     // 0 to 2 (deeper = lower number)
     volume: 1.0     // 0 to 1
   },
-  "Martina": {
+  "Agente 1": {
     rate: 1.0,
     pitch: 1.3,
     volume: 1.0
@@ -159,8 +159,8 @@ All three should return data (not errors).
 5. **speakTurn()** adds to queue
 6. **processQueue()** uses Web Speech API to speak
 7. **Voice selected** based on speaker name:
-   - Giuseppe → Male voice (lower pitch, slower)
-   - Martina → Female voice (higher pitch, normal speed)
+   - Agente 2 → Male voice (lower pitch, slower)
+   - Agente 1 → Female voice (higher pitch, normal speed)
 
 ## 🐛 If Still Not Working
 
@@ -186,7 +186,7 @@ In browser console, type:
 ```javascript
 initTTS()
 ttsEnabled = true
-speakTurn("Giuseppe", "Hello world")
+speakTurn("Agente 2", "Hello world")
 ```
 
 You should hear speech immediately.

@@ -12,7 +12,7 @@ The app now follows the complete interaction pipeline:
 ### Stage 2: Autonomous Dialogue
 - Once submitted, the input stage is hidden
 - Dialogue unfolds in real-time as the server orchestrates the exchanges
-- Two agents (Giuseppe: cynical/rational; Martina: empathetic/warm) debate the topic
+- Two agents (Agente 2: cynical/rational; Agente 1: empathetic/warm) debate the topic
 - Memory schedule controls what each agent sees, creating progressive coherence decay
 - From exchange 4 onward, hallucinations and instability emerge
 - Each turn appears as it completes (streaming)

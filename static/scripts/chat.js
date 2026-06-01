@@ -6,51 +6,85 @@ console.log("chat.js loading...");
 
 // Global dialogue queue state
 var dialogueQueue = [];
-var currentDialogueIndex = 0;
 var isProcessingDialogue = false;
+var pendingMetrics = null;
+var queueContainer = null;
+var queueMetricsContainer = null;
 
-// Process dialogue queue sequentially: show text → play TTS → wait for finish → next
-function processDialogueQueue(turns, metricsObj, container, metricsContainer) {
-  console.log("🟢 processDialogueQueue started with " + turns.length + " turns");
-  
-  if (turns.length === 0) {
-    console.log("Queue empty - rendering metrics");
-    renderMetrics(metricsObj, metricsContainer);
-    return;
-  }
-  
-  isProcessingDialogue = true;
-  dialogueQueue = turns;
-  currentDialogueIndex = 0;
-  
-  // Process first turn
-  processNextTurn(container, metricsContainer, metricsObj);
+function enqueueDialogueTurn(turn, container, metricsContainer) {
+  queueContainer = container;
+  queueMetricsContainer = metricsContainer;
+  dialogueQueue.push(turn);
+  processNextQueuedTurn();
 }
 
-// Process next turn in the dialogue queue
-function processNextTurn(container, metricsContainer, metricsObj) {
-  console.log("🟡 processNextTurn: index=" + currentDialogueIndex + ", total=" + dialogueQueue.length);
-  
-  if (currentDialogueIndex >= dialogueQueue.length) {
-    console.log("✓ All turns processed");
-    isProcessingDialogue = false;
-    renderMetrics(metricsObj, metricsContainer);
+function setDialogueMetrics(metricsObj) {
+  console.log("Metrics received");
+  pendingMetrics = metricsObj;
+
+  if (!isProcessingDialogue && dialogueQueue.length === 0) {
+    console.log("Queue drained -> render metrics");
+    if (queueMetricsContainer) {
+      renderMetrics(pendingMetrics, queueMetricsContainer);
+    }
+    pendingMetrics = null;
+    if (typeof showDissolution === "function") {
+      showDissolution();
+    }
+  }
+}
+
+// Process queued turns sequentially: show text -> play TTS -> next
+function processNextQueuedTurn() {
+  if (isProcessingDialogue) {
     return;
   }
-  
-  var turn = dialogueQueue[currentDialogueIndex];
-  currentDialogueIndex++;
-  
-  console.log("📍 Rendering turn " + currentDialogueIndex + ": " + turn.speaker);
+
+  if (dialogueQueue.length === 0) {
+    if (pendingMetrics) {
+      console.log("Queue drained -> render metrics");
+      if (queueMetricsContainer) {
+        renderMetrics(pendingMetrics, queueMetricsContainer);
+      }
+      pendingMetrics = null;
+      if (typeof showDissolution === "function") {
+        showDissolution();
+      }
+    }
+    return;
+  }
+
+  var turn = dialogueQueue.shift();
+  isProcessingDialogue = true;
+
+  console.log("Rendering queued turn", turn.speaker);
+
+  if (!queueContainer) {
+    console.warn("Queue container missing, skipping turn render");
+    isProcessingDialogue = false;
+    processNextQueuedTurn();
+    return;
+  }
   
   // 1. Create and show the text message
   var div = document.createElement("div");
-  div.className = "msg msg-assistant";
-  // Create message container with a content span we will reveal progressively
-  div.innerHTML = "<strong>" + turn.speaker + ":</strong> <span class=\"msg-content\"></span>";
+  var speaker = (turn.speaker || "").toLowerCase();
+  var speakerClass;
+
+  if (speaker.indexOf("agente 1") !== -1 || speaker.indexOf("martina") !== -1) {
+    speakerClass = "msg-martina";
+  } else if (speaker.indexOf("agente 2") !== -1 || speaker.indexOf("giuseppe") !== -1) {
+    speakerClass = "msg-giuseppe";
+  } else if (typeof turn.exchange === "number") {
+    speakerClass = turn.exchange % 2 === 1 ? "msg-giuseppe" : "msg-martina";
+  } else {
+    speakerClass = dialogueQueue.length % 2 === 0 ? "msg-giuseppe" : "msg-martina";
+  }
+  div.className = "msg " + speakerClass;
+  div.innerHTML = "<span class=\"msg-content\"></span>";
   div.style.opacity = "1";  // Always visible
-  container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
+  queueContainer.appendChild(div);
+  queueContainer.scrollTop = queueContainer.scrollHeight;
 
   var contentSpan = div.querySelector('.msg-content');
 
@@ -63,18 +97,29 @@ function processNextTurn(container, metricsContainer, metricsObj) {
     if (typeof speakTurn === 'function') {
       try {
         speakTurn(turn.speaker, turn.text).then(function() {
-          // proceed to next turn after a short delay
-          setTimeout(function() { processNextTurn(container, metricsContainer, metricsObj); }, 200);
+          setTimeout(function() {
+            isProcessingDialogue = false;
+            processNextQueuedTurn();
+          }, 200);
         }).catch(function() {
-          setTimeout(function() { processNextTurn(container, metricsContainer, metricsObj); }, 200);
+          setTimeout(function() {
+            isProcessingDialogue = false;
+            processNextQueuedTurn();
+          }, 200);
         });
       } catch (e) {
         console.warn('speakTurn call failed', e);
-        setTimeout(function() { processNextTurn(container, metricsContainer, metricsObj); }, 200);
+        setTimeout(function() {
+          isProcessingDialogue = false;
+          processNextQueuedTurn();
+        }, 200);
       }
     } else {
       // No TTS available, just continue
-      setTimeout(function() { processNextTurn(container, metricsContainer, metricsObj); }, 200);
+      setTimeout(function() {
+        isProcessingDialogue = false;
+        processNextQueuedTurn();
+      }, 200);
     }
   });
 }

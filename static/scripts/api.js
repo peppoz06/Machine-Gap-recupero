@@ -4,7 +4,7 @@
 
 console.log("api.js loading...");
 
-async function sendPrompt(prompt, onDialogueComplete, onError) {
+async function sendPrompt(prompt, onTurn, onMetrics, onError) {
   console.log("sendPrompt called with prompt:", prompt.substring(0, 50));
   
   try {
@@ -25,8 +25,6 @@ async function sendPrompt(prompt, onDialogueComplete, onError) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let turns = [];
-    let metrics = null;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -45,11 +43,15 @@ async function sendPrompt(prompt, onDialogueComplete, onError) {
           const obj = JSON.parse(line);
 
           if (obj.type === "turn") {
-            console.log("Parsed turn:", obj.speaker);
-            turns.push(obj);
+            console.log("Parsed turn -> enqueue", obj.speaker);
+            if (typeof onTurn === "function") {
+              onTurn(obj);
+            }
           } else if (obj.type === "metrics") {
-            console.log("Parsed metrics");
-            metrics = obj;
+            console.log("Metrics received");
+            if (typeof onMetrics === "function") {
+              onMetrics(obj);
+            }
           }
         } catch (e) {
           logError("Failed to parse JSON line: " + e.message, true);
@@ -63,19 +65,22 @@ async function sendPrompt(prompt, onDialogueComplete, onError) {
       try {
         const obj = JSON.parse(buffer);
         if (obj.type === "turn") {
-          turns.push(obj);
+          console.log("Parsed turn -> enqueue", obj.speaker);
+          if (typeof onTurn === "function") {
+            onTurn(obj);
+          }
         } else if (obj.type === "metrics") {
-          metrics = obj;
+          console.log("Metrics received");
+          if (typeof onMetrics === "function") {
+            onMetrics(obj);
+          }
         }
       } catch (e) {
         logError("Failed to parse final buffer: " + e.message, true);
       }
     }
 
-    console.log("Stream ended successfully - collected " + turns.length + " turns");
-    
-    // Call completion callback with all turns and metrics
-    onDialogueComplete(turns, metrics);
+    console.log("Stream ended successfully");
   } catch (error) {
     console.error("sendPrompt error:", error);
     logError("Fetch error: " + error.message, true);

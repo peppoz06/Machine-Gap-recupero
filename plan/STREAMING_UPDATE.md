@@ -12,8 +12,8 @@ The dialogue now streams in real-time, displaying each exchange as it's generate
 - Each turn is emitted immediately after the model generates it
 - Format:
   ```json
-  {"type": "turn", "exchange": 1, "speaker": "Giuseppe", "text": "..."}
-  {"type": "turn", "exchange": 2, "speaker": "Martina", "text": "..."}
+  {"type": "turn", "exchange": 1, "speaker": "Agente 2", "text": "..."}
+  {"type": "turn", "exchange": 2, "speaker": "Agente 1", "text": "..."}
   ...
   {"type": "metrics", "chars": 5000, "tokens": 1250, "energy": 0.00125}
   ```
@@ -38,8 +38,8 @@ The dialogue now streams in real-time, displaying each exchange as it's generate
 ## User Experience
 
 1. Submit a prompt
-2. **Immediately see the dialogue begin** as Giuseppe starts responding
-3. Watch Martina reply in real-time
+2. **Immediately see the dialogue begin** as Agente 2 starts responding
+3. Watch Agente 1 reply in real-time
 4. Continue watching all 7 exchanges appear live
 5. See resource metrics appear at the end
 6. Dissolution message appears

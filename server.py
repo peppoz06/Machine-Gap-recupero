@@ -117,15 +117,15 @@ def sanitize_model_response(text: str, speaker_name: str) -> str:
     t = re.sub(r'^(user input:|user:|input:)\s*', '', t, flags=re.IGNORECASE)
     # remove leading 'Here's a concise response from X:' variants
     t = re.sub(r"^here(?:'|\u2019)?s(?: a)?(?: concise)? response(?: from)?(?: me| from [A-Za-z]+)?:\s*", '', t, flags=re.IGNORECASE)
-    # remove leading speaker labels like 'Giuseppe:' or 'Martina:'
+    # remove leading speaker labels like 'Agente 2:' or 'Agente 1:'
     t = re.sub(r'^(giuseppe|martina)\s*:\s*', '', t, flags=re.IGNORECASE)
     # remove any initial 'USER INPUT: ...' line
     t = re.sub(r'^(user input:).*?\n', '', t, flags=re.IGNORECASE)
 
-    # If the speaker's name appears as 'Giuseppe says' at the start, remove it
+    # If the speaker's name appears as 'Agente 2 says' at the start, remove it
     pattern = rf'^{re.escape(speaker_name)}\s+says[:\s]+' 
     t = re.sub(pattern, '', t, flags=re.IGNORECASE)
-    # Remove any remaining leading attributions like 'Giuseppe:' or 'Martina:' anywhere
+    # Remove any remaining leading attributions like 'Agente 2:' or 'Agente 1:' anywhere
     t = re.sub(r'\b(giuseppe|martina)\s*:\s*', '', t, flags=re.IGNORECASE)
     # Force first-person voice conservatively: if the speaker's proper name appears as a subject
     # at the very start, replace "{Name} ..." with "I ...". Avoid global blind replacements.
@@ -182,10 +182,10 @@ last_started_lock = threading.Lock()
 
 def toggle_giuseppe_start(default_setting: bool) -> bool:
     """Randomly choose who starts for each new conversation.
-    Returns True if Giuseppe should start, False for Martina.
+    Returns True if Agente 2 should start, False for Agente 1.
     The `default_setting` parameter is ignored to ensure truly random starts.
     """
-    # random choice: True => Giuseppe starts, False => Martina starts
+    # random choice: True => Agente 2 starts, False => Agente 1 starts
     choice = random.choice([True, False])
     # store last choice for observational/debugging if needed
     global last_started_giuseppe
@@ -258,8 +258,8 @@ async def chat(request: ChatRequest):
     giuseppe_starts = toggle_giuseppe_start(dialogue_cfg.get("giuseppe_starts", True))
 
     # storage for turns
-    G = []  # Giuseppe turns (index 0 = G1)
-    M = []  # Martina turns
+    G = []  # Agente 2 turns (index 0 = G1)
+    M = []  # Agente 1 turns
 
     I0 = request.prompt
     I0_present = True
@@ -422,10 +422,10 @@ async def chat(request: ChatRequest):
                 current_user_input = I0
             else:
                 if is_giuseppe_turn:
-                    # Giuseppe is speaking now, so prefer Martina's last turn if available
+                    # Agente 2 is speaking now, so prefer Agente 1's last turn if available
                     current_user_input = M[-1] if len(M) > 0 else I0
                 else:
-                    # Martina is speaking now, prefer Giuseppe's last turn
+                    # Agente 1 is speaking now, prefer Agente 2's last turn
                     current_user_input = G[-1] if len(G) > 0 else I0
 
             # sanitize the current_user_input to avoid meta labels being echoed
@@ -452,11 +452,11 @@ async def chat(request: ChatRequest):
                 # build a simple serialized history available to the agent
                 # BUT: only include turns by the OTHER agent to prevent the current agent from copying its own prior turns
                 for i, text in enumerate(G, start=1):
-                    if not is_giuseppe_turn:  # if it's Martina's turn, include Giuseppe's turns
-                        exchange_history.append({"speaker": "Giuseppe", "exchange": i, "text": text})
+                    if not is_giuseppe_turn:  # if it's Agente 1's turn, include Agente 2's turns
+                        exchange_history.append({"speaker": "Agente 2", "exchange": i, "text": text})
                 for i, text in enumerate(M, start=1):
-                    if is_giuseppe_turn:  # if it's Giuseppe's turn, include Martina's turns
-                        exchange_history.append({"speaker": "Martina", "exchange": i, "text": text})
+                    if is_giuseppe_turn:  # if it's Agente 2's turn, include Agente 1's turns
+                        exchange_history.append({"speaker": "Agente 1", "exchange": i, "text": text})
 
                 # For simplicity, provide the concatenated history (only from other speaker)
                 serialized_history = json.dumps(exchange_history, ensure_ascii=False)
@@ -518,7 +518,7 @@ async def chat(request: ChatRequest):
 
             print(f"[/chat] Exchange {exch} — {speaker_name}: {turn_text[:50]}...", file=sys.stderr)
 
-    # build final turns interleaving Giuseppe and Martina according to exchanges
+    # build final turns interleaving Agente 2 and Agente 1 according to exchanges
     turns = []
     g_idx = 0
     m_idx = 0
@@ -526,11 +526,11 @@ async def chat(request: ChatRequest):
         is_giuseppe_turn = (exch % 2 == 1) if giuseppe_starts else (exch % 2 == 0)
         if is_giuseppe_turn:
             text = G[g_idx] if g_idx < len(G) else ""
-            turns.append({"speaker": "Giuseppe", "exchange": exch, "text": text})
+            turns.append({"speaker": "Agente 2", "exchange": exch, "text": text})
             g_idx += 1
         else:
             text = M[m_idx] if m_idx < len(M) else ""
-            turns.append({"speaker": "Martina", "exchange": exch, "text": text})
+            turns.append({"speaker": "Agente 1", "exchange": exch, "text": text})
             m_idx += 1
 
     # compute simple token and energy estimates
@@ -557,7 +557,7 @@ async def stream_chat(request: ChatRequest):
     """Stream the orchestrated dialogue as newline-delimited JSON events.
     
     Each event is a complete JSON object on its own line:
-    {"type": "turn", "exchange": 1, "speaker": "Giuseppe", "text": "..."}
+    {"type": "turn", "exchange": 1, "speaker": "Agente 2", "text": "..."}
     {"type": "metrics", "chars": 5000, "tokens": 1250, "energy": 0.00125}
     """
 
@@ -746,11 +746,11 @@ async def stream_chat(request: ChatRequest):
                     # build a simple serialized history available to the agent
                     # BUT: only include turns by the OTHER agent to prevent the current agent from copying its own prior turns
                     for i, text in enumerate(G, start=1):
-                        if not is_giuseppe_turn:  # if it's Martina's turn, include Giuseppe's turns
-                            exchange_history.append({"speaker": "Giuseppe", "exchange": i, "text": text})
+                        if not is_giuseppe_turn:  # if it's Agente 1's turn, include Agente 2's turns
+                            exchange_history.append({"speaker": "Agente 2", "exchange": i, "text": text})
                     for i, text in enumerate(M, start=1):
-                        if is_giuseppe_turn:  # if it's Giuseppe's turn, include Martina's turns
-                            exchange_history.append({"speaker": "Martina", "exchange": i, "text": text})
+                        if is_giuseppe_turn:  # if it's Agente 2's turn, include Agente 1's turns
+                            exchange_history.append({"speaker": "Agente 1", "exchange": i, "text": text})
                     serialized_history = json.dumps(exchange_history, ensure_ascii=False)
 
                 agent_turn_template = SETTINGS.get("prompt_templates", {}).get("agent_turn_template", "")
@@ -819,11 +819,11 @@ async def stream_chat(request: ChatRequest):
                 is_giuseppe_turn = (exch % 2 == 1) if giuseppe_starts else (exch % 2 == 0)
                 if is_giuseppe_turn:
                     text = G[g_idx] if g_idx < len(G) else ""
-                    turns.append({"speaker": "Giuseppe", "exchange": exch, "text": text})
+                    turns.append({"speaker": "Agente 2", "exchange": exch, "text": text})
                     g_idx += 1
                 else:
                     text = M[m_idx] if m_idx < len(M) else ""
-                    turns.append({"speaker": "Martina", "exchange": exch, "text": text})
+                    turns.append({"speaker": "Agente 1", "exchange": exch, "text": text})
                     m_idx += 1
 
             all_text = I0 + "\n" + "\n".join([t["text"] for t in turns])

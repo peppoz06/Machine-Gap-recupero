@@ -13,8 +13,8 @@
 It will tell you:
 - ✓ Does browser support TTS?
 - ✓ How many voices available?
-- ✓ Can Giuseppe voice work?
-- ✓ Can Martina voice work?
+- ✓ Can Agente 2 voice work?
+- ✓ Can Agente 1 voice work?
 - ✓ Does full sequence work?
 
 **This page will diagnose the problem in 2 minutes!**

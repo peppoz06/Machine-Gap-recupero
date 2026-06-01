@@ -28,16 +28,16 @@
 ### Step 4: Watch Console
 - As dialogue appears, you should see:
   ```
-  📢 Queuing speech for Giuseppe (156 chars)
+  📢 Queuing speech for Agente 2 (156 chars)
   Queue size: 1, Currently speaking: false
-  Processing speech for Giuseppe - found 5 voices
-  🎙️  Speaking as Giuseppe with voice: Microsoft Mark
-  🔊 Speaking for Giuseppe: Anxiety about the future...
+  Processing speech for Agente 2 - found 5 voices
+  🎙️  Speaking as Agente 2 with voice: Microsoft Mark
+  🔊 Speaking for Agente 2: Anxiety about the future...
   ```
 
 ### Step 5: Listen
-- You should hear Giuseppe speak!
-- Then Martina responds
+- You should hear Agente 2 speak!
+- Then Agente 1 responds
 - Different voices, different pitches
 
 ---
@@ -66,7 +66,7 @@
 - In console, paste:
   ```javascript
   ttsEnabled = true;
-  speakTurn("Giuseppe", "This is a test");
+  speakTurn("Agente 2", "This is a test");
   ```
 - Should hear "This is a test" immediately
 
@@ -89,18 +89,18 @@ main.js loading...
 
 ### As dialogue appears:
 ```
-📢 Queuing speech for Giuseppe (123 chars)
+📢 Queuing speech for Agente 2 (123 chars)
 Queue size: 1, Currently speaking: false
-Processing speech for Giuseppe - found 5 voices
-🎙️  Speaking as Giuseppe with voice: Microsoft Mark
-🔊 Speaking for Giuseppe: Anxiety is...
-✓ Giuseppe finished speaking
-📢 Queuing speech for Martina (156 chars)
+Processing speech for Agente 2 - found 5 voices
+🎙️  Speaking as Agente 2 with voice: Microsoft Mark
+🔊 Speaking for Agente 2: Anxiety is...
+✓ Agente 2 finished speaking
+📢 Queuing speech for Agente 1 (156 chars)
 Queue size: 1, Currently speaking: false
-Processing speech for Martina - found 5 voices
-🎙️  Speaking as Martina with voice: Microsoft Zira
-🔊 Speaking for Martina: I think...
-✓ Martina finished speaking
+Processing speech for Agente 1 - found 5 voices
+🎙️  Speaking as Agente 1 with voice: Microsoft Zira
+🔊 Speaking for Agente 1: I think...
+✓ Agente 1 finished speaking
 ```
 
 ---
@@ -143,16 +143,16 @@ window.speechSynthesis.getVoices().forEach((v, i) => {
 })
 ```
 
-### Test Giuseppe voice:
+### Test Agente 2 voice:
 ```javascript
 ttsEnabled = true;
-speakTurn("Giuseppe", "Testing Giuseppe voice");
+speakTurn("Agente 2", "Testing Agente 2 voice");
 ```
 
-### Test Martina voice:
+### Test Agente 1 voice:
 ```javascript
 ttsEnabled = true;
-speakTurn("Martina", "Testing Martina voice");
+speakTurn("Agente 1", "Testing Agente 1 voice");
 ```
 
 ### Check if TTS is enabled:
@@ -182,9 +182,9 @@ console.log("initTTS function:", typeof initTTS);
 3. ✅ You see "🔊 Enable Voice" button
 4. ✅ Click button → changes to "🔊 Disable Voice"
 5. ✅ Dialogue appears
-6. ✅ Console shows "Speaking for Giuseppe..."
-7. ✅ You hear Giuseppe speak
-8. ✅ You hear Martina respond
+6. ✅ Console shows "Speaking for Agente 2..."
+7. ✅ You hear Agente 2 speak
+8. ✅ You hear Agente 1 respond
 9. ✅ Different voices and pitches
 
 ---

@@ -11,6 +11,9 @@ var form = document.getElementById("form");
 var input = document.getElementById("input");
 var stageInput = document.getElementById("stage-input");
 var stageOutput = document.getElementById("stage-output");
+var settingsToggle = document.getElementById("settings-toggle");
+var settingsPanel = document.getElementById("settings-panel");
+var conversationStage = document.querySelector("#stage-output .conversation-stage");
 var dialogueDiv = document.getElementById("dialogue");
 var metricsDiv = document.getElementById("metrics");
 
@@ -19,9 +22,25 @@ console.log("DOM elements found:", {
   input: !!input,
   stageInput: !!stageInput,
   stageOutput: !!stageOutput,
+  settingsToggle: !!settingsToggle,
+  settingsPanel: !!settingsPanel,
+  conversationStage: !!conversationStage,
   dialogueDiv: !!dialogueDiv,
   metricsDiv: !!metricsDiv
 });
+
+if (settingsToggle && settingsPanel) {
+  settingsToggle.addEventListener("click", function () {
+    var isHidden = settingsPanel.hasAttribute("hidden");
+    if (isHidden) {
+      settingsPanel.removeAttribute("hidden");
+      settingsToggle.setAttribute("aria-expanded", "true");
+    } else {
+      settingsPanel.setAttribute("hidden", "");
+      settingsToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+}
 
 if (!form) {
   console.error("CRITICAL: #form element not found!");
@@ -44,8 +63,12 @@ if (!form) {
     log("Prompt submitted: " + prompt.substring(0, 50) + "...");
 
     // Hide input stage, show output stage
+    if (conversationStage && form.parentNode !== conversationStage) {
+      conversationStage.insertBefore(form, metricsDiv);
+    }
     stageInput.style.display = "none";
-    stageOutput.style.display = "block";
+    stageOutput.style.display = "flex";
+    form.style.display = "flex";
     logClear(true); // Clear output stage logs
     
     // Text-to-speech removed: no initialization required
@@ -55,23 +78,23 @@ if (!form) {
     dialogueDiv.innerHTML = "";
     metricsDiv.innerHTML = "";
 
-    // Show user prompt
-    var userDiv = document.createElement("div");
-    userDiv.className = "msg msg-user";
-    userDiv.textContent = prompt;
-    dialogueDiv.appendChild(userDiv);
+    // Reset incremental dialogue queue state for a new request
+    dialogueQueue = [];
+    isProcessingDialogue = false;
+    pendingMetrics = null;
+    queueContainer = dialogueDiv;
+    queueMetricsContainer = metricsDiv;
 
-    // Use the streaming /stream_chat endpoint to collect all turns, then process sequentially
-    console.log("Calling sendPrompt to collect all turns...");
+    // Use the streaming /stream_chat endpoint and enqueue each turn as soon as it arrives
+    console.log("Calling sendPrompt for incremental streaming...");
     
     sendPrompt(
       prompt,
-      function (turns, metricsObj) {
-        // onDialogueComplete callback - all turns collected, now process sequentially
-        console.log("Dialogue complete callback: " + turns.length + " turns collected");
-        console.log("Starting sequential dialogue processing with TTS queue...");
-        processDialogueQueue(turns, metricsObj, dialogueDiv, metricsDiv);
-        showDissolution();
+      function (turn) {
+        enqueueDialogueTurn(turn, dialogueDiv, metricsDiv);
+      },
+      function (metricsObj) {
+        setDialogueMetrics(metricsObj);
       },
       function (error) {
         console.error("onError callback received", error);
