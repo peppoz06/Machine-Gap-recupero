@@ -14,6 +14,13 @@ var dialogueCancelled = false;
 var dialogueSessionId = 0;
 var currentTypewriterTimer = null;
 
+function scrollDialogueToBottom(container) {
+  if (!container) return;
+  requestAnimationFrame(function () {
+    container.scrollTop = container.scrollHeight;
+  });
+}
+
 function clearQueuedDialogueState() {
   dialogueQueue = [];
   pendingMetrics = null;
@@ -120,6 +127,14 @@ function processNextQueuedTurn() {
   } else {
     speakerClass = dialogueQueue.length % 2 === 0 ? "msg-giuseppe" : "msg-martina";
   }
+
+  if (window.setActiveSpeaker) {
+    window.setActiveSpeaker(speakerClass);
+  }
+  if (window.pulseSpeakerVoice) {
+    window.pulseSpeakerVoice(speakerClass, 0.6);
+  }
+
   div.className = "msg " + speakerClass;
   if ((turn.text || "").length > 180) {
     div.classList.add("is-long");
@@ -127,14 +142,14 @@ function processNextQueuedTurn() {
   div.innerHTML = "<span class=\"msg-content\"></span>";
   div.style.opacity = "1";  // Always visible
   queueContainer.appendChild(div);
-  queueContainer.scrollTop = queueContainer.scrollHeight;
+  scrollDialogueToBottom(queueContainer);
 
   var contentSpan = div.querySelector('.msg-content');
 
   console.log("✓ Text container created for " + turn.speaker);
 
   // 2. Typewriter effect + progressive TTS
-  runTypewriter(turn.text, contentSpan, 12, sessionId, function() {
+  runTypewriter(turn.text, contentSpan, 12, sessionId, speakerClass, function() {
     if (dialogueCancelled || sessionId !== dialogueSessionId) {
       return;
     }
@@ -187,7 +202,11 @@ function processNextQueuedTurn() {
         if (dialogueCancelled || sessionId !== dialogueSessionId) {
           return;
         }
-
+        if (window.clearActiveSpeaker) {
+          window.clearActiveSpeaker();
+        }        if (window.clearActiveSpeaker) {
+          window.clearActiveSpeaker();
+        }
         isProcessingDialogue = false;
         processNextQueuedTurn();
       }, 200);
@@ -197,7 +216,7 @@ function processNextQueuedTurn() {
 
 // Queue a turn for TTS and execute callback when finished
 // runTypewriter: simple typewriter that reveals text in the target span
-function runTypewriter(fullText, contentSpan, intervalMs, sessionId, onComplete) {
+function runTypewriter(fullText, contentSpan, intervalMs, sessionId, speaker, onComplete) {
   if (!fullText || fullText.trim().length === 0) {
     contentSpan.textContent = '';
     if (onComplete) onComplete();
@@ -219,10 +238,18 @@ function runTypewriter(fullText, contentSpan, intervalMs, sessionId, onComplete)
 
     contentSpan.textContent += fullText.charAt(idx);
     idx++;
-    contentSpan.parentElement.parentElement.scrollTop = contentSpan.parentElement.parentElement.scrollHeight;
+    if (window.pulseSpeakerVoice && idx % 12 === 0) {
+      // use the resolved speaker identity; smaller, less frequent pulses
+      window.pulseSpeakerVoice(speaker, 0.35);
+    }
+
+    if (idx % 4 === 0) {
+      scrollDialogueToBottom(contentSpan.parentElement.parentElement);
+    }
     if (idx >= fullText.length) {
       clearInterval(currentTypewriterTimer);
       currentTypewriterTimer = null;
+      scrollDialogueToBottom(contentSpan.parentElement.parentElement);
       if (onComplete) onComplete();
     }
   }, intervalMs || 20);
@@ -245,5 +272,5 @@ function renderMetrics(metrics, container) {
     Energy: ${metrics.energy.toFixed(6)} kWh
   `;
   container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
+  scrollDialogueToBottom(container);
 }
