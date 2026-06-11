@@ -13,6 +13,7 @@ var queueMetricsContainer = null;
 var dialogueCancelled = false;
 var dialogueSessionId = 0;
 var currentTypewriterTimer = null;
+var renderedDialogueTurnCount = 0;
 
 function scrollDialogueToBottom(container) {
   if (!container) return;
@@ -36,6 +37,7 @@ function clearQueuedDialogueState() {
 window.resetDialogueProcessing = function() {
   dialogueCancelled = false;
   dialogueSessionId += 1;
+  renderedDialogueTurnCount = 0;
   clearQueuedDialogueState();
 };
 
@@ -104,6 +106,10 @@ function processNextQueuedTurn() {
   isProcessingDialogue = true;
   var sessionId = dialogueSessionId;
 
+  if (window.hideFirstMessageLoader) {
+    window.hideFirstMessageLoader();
+  }
+
   console.log("Rendering queued turn", turn.speaker);
 
   if (!queueContainer) {
@@ -117,6 +123,7 @@ function processNextQueuedTurn() {
   var div = document.createElement("div");
   var speaker = (turn.speaker || "").toLowerCase();
   var speakerClass;
+  renderedDialogueTurnCount += 1;
 
   if (speaker.indexOf("agente 1") !== -1 || speaker.indexOf("martina") !== -1) {
     speakerClass = "msg-martina";
@@ -125,7 +132,9 @@ function processNextQueuedTurn() {
   } else if (typeof turn.exchange === "number") {
     speakerClass = turn.exchange % 2 === 1 ? "msg-giuseppe" : "msg-martina";
   } else {
-    speakerClass = dialogueQueue.length % 2 === 0 ? "msg-giuseppe" : "msg-martina";
+    // Fallback robusto: alterna lato sinistro/destra in base ai messaggi gia renderizzati,
+    // non alla lunghezza della coda, cosi ogni nuova bolla appare come in una chat reale.
+    speakerClass = renderedDialogueTurnCount % 2 === 1 ? "msg-giuseppe" : "msg-martina";
   }
 
   if (window.setActiveSpeaker) {
@@ -140,7 +149,6 @@ function processNextQueuedTurn() {
     div.classList.add("is-long");
   }
   div.innerHTML = "<span class=\"msg-content\"></span>";
-  div.style.opacity = "1";  // Always visible
   queueContainer.appendChild(div);
   scrollDialogueToBottom(queueContainer);
 

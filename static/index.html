@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Machine Gap</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=8">
 </head>
 <body>
   <div id="voice-bg"></div>
@@ -91,7 +91,11 @@
     <section id="stage-input" class="stage stage-input">
       <div class="landing-card">
         <div class="hero-block">
-          <div class="hero-mark" aria-hidden="true"></div>
+          <div class="hero-loader-orb loader-orb" aria-hidden="true">
+            <span class="loader-orb__wave loader-orb__wave--one"></span>
+            <span class="loader-orb__wave loader-orb__wave--two"></span>
+            <span class="loader-orb__wave loader-orb__wave--three"></span>
+          </div>
           <p class="hero-copy">An interactive installation that stages a confrontation between two artificial agents with opposing philosophies. The user submits a prompt, two contrasting voices debate the topic, and as memory decays, coherence collapses.</p>
         </div>
         <form id="form" class="composer">
@@ -102,9 +106,17 @@
     </section>
 
     <section id="stage-output" class="stage stage-output" style="display:none;">
+      <button id="conversation-back" class="conversation-back" type="button" aria-label="Torna alla pagina di input">←</button>
       <div class="conversation-stage">
         <div id="dialogue" class="dialogue"></div>
-        <div id="metrics" class="metrics" hidden></div>
+        <div id="first-message-loader" class="first-message-loader" hidden aria-hidden="true">
+          <div class="loader-orb">
+            <span class="loader-orb__wave loader-orb__wave--one"></span>
+            <span class="loader-orb__wave loader-orb__wave--two"></span>
+            <span class="loader-orb__wave loader-orb__wave--three"></span>
+          </div>
+        </div>
+         <div id="metrics" class="metrics" hidden></div>
       </div>
     </section>
   </main>
@@ -112,11 +124,11 @@
   <!-- Scripts are split into small files for readability -->
   <script src="/static/scripts/logging.js?v=1"></script>
   <script src="/static/scripts/tts.js?v=9"></script>
-  <script src="/static/scripts/chat.js?v=6"></script>
+  <script src="/static/scripts/chat.js?v=9"></script>
   <script src="/static/scripts/api.js?v=3"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
-    <script src="/static/scripts/voice-bg.js"></script>
-  <script src="/static/scripts/main.js?v=4"></script>
+    <script src="/static/scripts/voice-bg.js?v=edge-sound-waves-20260603-stronger"></script>
+  <script src="/static/scripts/main.js?v=7"></script>
 </body>
 </html>

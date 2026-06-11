@@ -14,11 +14,39 @@ var stageOutput = document.getElementById("stage-output");
 var settingsToggle = document.getElementById("settings-toggle");
 var settingsPanel = document.getElementById("settings-panel");
 var conversationStage = document.querySelector("#stage-output .conversation-stage");
+var landingCard = document.querySelector("#stage-input .landing-card");
+var conversationBack = document.getElementById("conversation-back");
 var dialogueDiv = document.getElementById("dialogue");
 var metricsDiv = document.getElementById("metrics");
+var firstMessageLoader = document.getElementById("first-message-loader");
 var submitButton = form ? form.querySelector('button[type="submit"]') : null;
 var isConversationRunning = false;
 var activePromptController = null;
+
+
+function showFirstMessageLoader() {
+  if (!firstMessageLoader) {
+    return;
+  }
+
+  firstMessageLoader.hidden = false;
+  firstMessageLoader.classList.remove("is-hidden");
+}
+
+function hideFirstMessageLoader() {
+  if (!firstMessageLoader) {
+    return;
+  }
+
+  firstMessageLoader.classList.add("is-hidden");
+  window.setTimeout(function () {
+    if (firstMessageLoader.classList.contains("is-hidden")) {
+      firstMessageLoader.hidden = true;
+    }
+  }, 450);
+}
+
+window.hideFirstMessageLoader = hideFirstMessageLoader;
 
 function setSubmitButtonState(isStopState) {
   if (!submitButton) {
@@ -26,6 +54,7 @@ function setSubmitButtonState(isStopState) {
   }
 
   submitButton.textContent = isStopState ? "■" : "→";
+  submitButton.classList.toggle("is-stop", !!isStopState);
   submitButton.setAttribute("aria-label", isStopState ? "Stop conversation" : "Submit prompt");
 }
 
@@ -41,12 +70,14 @@ function startConversation() {
 }
 
 function finishConversation() {
+  hideFirstMessageLoader();
   isConversationRunning = false;
   activePromptController = null;
   setSubmitButtonState(false);
 }
 
 function stopConversation() {
+  hideFirstMessageLoader();
   if (activePromptController) {
     activePromptController.abort();
   }
@@ -62,6 +93,27 @@ function stopConversation() {
   finishConversation();
 }
 
+function returnToInputPage() {
+  stopConversation();
+
+  if (landingCard && form && form.parentNode !== landingCard) {
+    landingCard.appendChild(form);
+  }
+
+  stageOutput.style.display = "none";
+  stageInput.style.display = "flex";
+  form.style.display = "flex";
+  if (dialogueDiv) {
+    dialogueDiv.innerHTML = "";
+  }
+  if (metricsDiv) {
+    metricsDiv.innerHTML = "";
+  }
+  if (input) {
+    input.focus();
+  }
+}
+
 console.log("DOM elements found:", {
   form: !!form,
   input: !!input,
@@ -71,7 +123,8 @@ console.log("DOM elements found:", {
   settingsPanel: !!settingsPanel,
   conversationStage: !!conversationStage,
   dialogueDiv: !!dialogueDiv,
-  metricsDiv: !!metricsDiv
+  metricsDiv: !!metricsDiv,
+  conversationBack: !!conversationBack
 });
 
 if (settingsToggle && settingsPanel) {
@@ -85,6 +138,11 @@ if (settingsToggle && settingsPanel) {
       settingsToggle.setAttribute("aria-expanded", "false");
     }
   });
+}
+
+
+if (conversationBack) {
+  conversationBack.addEventListener("click", returnToInputPage);
 }
 
 if (!form) {
@@ -130,6 +188,7 @@ if (!form) {
     // Clear previous output
     dialogueDiv.innerHTML = "";
     metricsDiv.innerHTML = "";
+    showFirstMessageLoader();
 
     // Reset incremental dialogue queue state for a new request
     dialogueQueue = [];
@@ -144,6 +203,7 @@ if (!form) {
     sendPrompt(
       prompt,
       function (turn) {
+        hideFirstMessageLoader();
         enqueueDialogueTurn(turn, dialogueDiv, metricsDiv);
       },
       function (metricsObj) {
@@ -154,9 +214,14 @@ if (!form) {
           return;
         }
 
+        hideFirstMessageLoader();
         console.error("onError callback received", error);
         logError("Request error: " + error.message, true);
-        metricsDiv.innerHTML = "<div class='msg msg-assistant'>Error: " + error.message + "</div>";
+        var errorDiv = document.createElement("div");
+        errorDiv.className = "msg msg-assistant";
+        errorDiv.textContent = "Error: " + error.message;
+        dialogueDiv.appendChild(errorDiv);
+        scrollDialogueToBottom(dialogueDiv);
       },
       { signal: activePromptController.signal }
     ).then(function() {
@@ -178,5 +243,6 @@ function showDissolution() {
   dissDiv.className = "msg msg-assistant";
   dissDiv.style.marginTop = "2rem";
   dissDiv.innerHTML = "<p>The conversation is closed.</p><p>Memory is erased. Meaning collapses.</p>";
-  metricsDiv.parentNode.appendChild(dissDiv);
+  dialogueDiv.appendChild(dissDiv);
+  scrollDialogueToBottom(dialogueDiv);
 }
